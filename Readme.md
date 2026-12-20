@@ -37,6 +37,16 @@
 | 11 | Стек с минимумом за O(1) | [MinStack.cs](src/Tasks/Task11_MinStack/MinStack.cs) | [Solution](src/Tasks/Task11_MinStack/Solution/MinStack.cs) | Хранение вспомогательного состояния, дубликаты |
 | 12 | Кольцевой буфер | [RingBuffer.cs](src/Tasks/Task12_RingBuffer/RingBuffer.cs) | [Solution](src/Tasks/Task12_RingBuffer/Solution/RingBuffer.cs) | Индексная арифметика, `IEnumerable<T>`, утечки ссылок |
 | 13 | Потокобезопасный счётчик запросов | [RequestCounter.cs](src/Tasks/Task13_RequestCounter/RequestCounter.cs) | [Solution](src/Tasks/Task13_RequestCounter/Solution/RequestCounter.cs) | Первая задача на многопоточность: `Interlocked`, почему `dict[key]++` не атомарен |
+| 14 | Параллельная загрузка | [ParallelFetcher.cs](src/Tasks/Task14_ParallelFetch/ParallelFetcher.cs) | [Solution](src/Tasks/Task14_ParallelFetch/Solution/ParallelFetcher.cs) | `Task.WhenAll`, порядок результатов, ошибки по отдельности, отмена |
+| 15 | Повтор операции (retry) | [Retry.cs](src/Tasks/Task15_Retry/Retry.cs) | [Solution](src/Tasks/Task15_Retry/Solution/Retry.cs) | `await` в цикле, `Task.Delay`, фильтры исключений, отмена против таймаута |
+| 16 | Банковский счёт | [BankAccount.cs](src/Tasks/Task16_BankAccount/BankAccount.cs) | [Solution](src/Tasks/Task16_BankAccount/Solution/BankAccount.cs) | `lock`, «проверить и изменить», deadlock и порядок захвата |
+| 17 | Первый успешный ответ | [FirstSuccessful.cs](src/Tasks/Task17_FirstSuccess/FirstSuccessful.cs) | [Solution](src/Tasks/Task17_FirstSuccess/Solution/FirstSuccessful.cs) | `Task.WhenAny`, связанные токены отмены, «проигравшие» задачи |
+| 18 | Ping-Pong | [PingPong.cs](src/Tasks/Task18_PingPong/PingPong.cs) | [Solution](src/Tasks/Task18_PingPong/Solution/PingPong.cs) | `SemaphoreSlim` для сигналов между потоками, асинхронное ожидание |
+| 24 | Параллельная сумма | [ParallelSum.cs](src/Tasks/Task24_ParallelSum/ParallelSum.cs) | [Solution](src/Tasks/Task24_ParallelSum/Solution/ParallelSum.cs) | `Parallel.For`, локальное состояние потока, CPU против IO |
+| 25 | Максимум без lock | [MaxTracker.cs](src/Tasks/Task25_MaxTracker/MaxTracker.cs) | [Solution](src/Tasks/Task25_MaxTracker/Solution/MaxTracker.cs) | `Interlocked.CompareExchange`, CAS-цикл |
+| 26 | Таймаут операции | [WithTimeout.cs](src/Tasks/Task26_Timeout/WithTimeout.cs) | [Solution](src/Tasks/Task26_Timeout/Solution/WithTimeout.cs) | `WaitAsync`, кооперативная отмена, таймаут против отмены |
+| 27 | Callback в Task | [CallbackAdapter.cs](src/Tasks/Task27_CallbackToTask/CallbackAdapter.cs) | [Solution](src/Tasks/Task27_CallbackToTask/Solution/CallbackAdapter.cs) | `TaskCompletionSource`, `TrySet*`, продолжения |
+| 28 | Постраничное чтение | [Paginator.cs](src/Tasks/Task28_Pagination/Paginator.cs) | [Solution](src/Tasks/Task28_Pagination/Solution/Paginator.cs) | `IAsyncEnumerable<T>`, ленивость, `[EnumeratorCancellation]` |
 
 ## Уровень 2 — средние
 
@@ -49,6 +59,11 @@
 | 8 | Множество интервалов | [IntervalSet.cs](src/Tasks/Task8_IntervalSet/IntervalSet.cs) | [Solution](src/Tasks/Task8_IntervalSet/Solution/IntervalSet.cs) | Бинарный поиск, слияние и вырезание, полуоткрытые интервалы |
 | 7 | AsyncLazy | [AsyncLazy.cs](src/Tasks/Task7_AsyncLazy/AsyncLazy.cs) | [Solution](src/Tasks/Task7_AsyncLazy/Solution/AsyncLazy.cs) | `TaskCompletionSource`, ошибка не кэшируется, отмена ожидания |
 | 9 | Асинхронный lock по ключу | [KeyedAsyncLock.cs](src/Tasks/Task9_KeyedLock/KeyedAsyncLock.cs) | [Solution](src/Tasks/Task9_KeyedLock/Solution/KeyedAsyncLock.cs) | `SemaphoreSlim`, счётчик ссылок, утечка ключей, гонка при удалении |
+| 19 | Circuit breaker | [CircuitBreaker.cs](src/Tasks/Task19_CircuitBreaker/CircuitBreaker.cs) | [Solution](src/Tasks/Task19_CircuitBreaker/Solution/CircuitBreaker.cs) | Конечный автомат, `lock` вокруг состояния, а не вызова, устаревшие результаты |
+| 20 | Асинхронный debounce | [Debouncer.cs](src/Tasks/Task20_Debouncer/Debouncer.cs) | [Solution](src/Tasks/Task20_Debouncer/Solution/Debouncer.cs) | Отмена паузы, `CancellationTokenSource` на вызов, гонка «таймер против нового вызова» |
+| 21 | Объединение в пачки | [Batcher.cs](src/Tasks/Task21_Batcher/Batcher.cs) | [Solution](src/Tasks/Task21_Batcher/Solution/Batcher.cs) | `TaskCompletionSource` на пачку, сброс по размеру или времени |
+| 22 | Конвейер на `Channel<T>` | [Pipeline.cs](src/Tasks/Task22_Pipeline/Pipeline.cs) | [Solution](src/Tasks/Task22_Pipeline/Solution/Pipeline.cs) | Backpressure, закрытие каналов, остановка всех стадий по первой ошибке |
+| 23 | Периодическая фоновая задача | [PeriodicWorker.cs](src/Tasks/Task23_PeriodicWorker/PeriodicWorker.cs) | [Solution](src/Tasks/Task23_PeriodicWorker/Solution/PeriodicWorker.cs) | Фоновый цикл, graceful shutdown, почему не `async void` |
 
 ## Уровень 3 — сложные
 
