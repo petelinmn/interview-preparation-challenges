@@ -44,7 +44,7 @@ namespace Tasks.Task4_ParallelRunner;
 //   • Как сохранить порядок результатов, если число элементов заранее неизвестно?
 //   • Чем Parallel.ForEach с async-лямбдой плох (async void)?
 //
-// Проверка:  dotnet test --filter "FullyQualifiedName~Task4"
+// Проверка:  dotnet test --filter "FullyQualifiedName~Task4_"
 // ============================================================================
 
 public static class ParallelRunner

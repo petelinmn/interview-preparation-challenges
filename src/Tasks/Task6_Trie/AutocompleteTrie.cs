@@ -37,7 +37,7 @@ namespace Tasks.Task6_Trie;
 //   • Что делать с узлами, которые после Remove больше никуда не ведут?
 //   • Dictionary<char, Node> или массив на 26 букв — плюсы и минусы?
 //
-// Проверка:  dotnet test --filter "FullyQualifiedName~Task6"
+// Проверка:  dotnet test --filter "FullyQualifiedName~Task6_"
 //
 // Подсказки, если застрянешь (читай по одной):
 //   1. Узел = словарь "символ -> дочерний узел" + флаг IsWord.

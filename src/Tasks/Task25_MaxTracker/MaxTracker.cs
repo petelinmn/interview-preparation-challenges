@@ -29,7 +29,13 @@ namespace Tasks.Task25_MaxTracker;
 
 public sealed class MaxTracker
 {
-    public long Max => throw new NotImplementedException();
+    private long _max = long.MinValue;
+    public long Max => Interlocked.Read(ref _max);
 
-    public bool Report(long value) => throw new NotImplementedException();
+    public bool Report(long value)
+    {
+        var old = Interlocked.Read(ref _max);
+        var current = Interlocked.CompareExchange(ref _max, value, _max);
+        return current > old;
+    } 
 }

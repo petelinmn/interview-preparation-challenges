@@ -42,7 +42,7 @@ namespace Tasks.Task2_AsyncCache;
 //   • Что именно хранить в словаре: значение или что-то другое?
 //   • Где держать время протухания и как атомарно заменить протухшую запись?
 //
-// Проверка:  dotnet test --filter "FullyQualifiedName~Task2"
+// Проверка:  dotnet test --filter "FullyQualifiedName~Task2_"
 // ============================================================================
 
 public sealed class AsyncCache<TKey, TValue> where TKey : notnull

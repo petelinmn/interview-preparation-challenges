@@ -1,3 +1,6 @@
+using System.Collections.Concurrent;
+using System.Collections.ObjectModel;
+
 namespace Tasks.Task13_RequestCounter;
 
 // ============================================================================
@@ -38,20 +41,105 @@ namespace Tasks.Task13_RequestCounter;
 
 public sealed class RequestCounter
 {
-    public long Total => throw new NotImplementedException();
+    private readonly ConcurrentDictionary<string, long> _dict = new(StringComparer.OrdinalIgnoreCase);
+
+    public long Total { 
+        get {
+            return _dict.Sum(i => i.Value);
+        }
+    }
 
     public void Increment(string endpoint)
     {
-        throw new NotImplementedException();
+        EnsureEndpointIsValid(endpoint);
+        
+
+        _dict.AddOrUpdate(endpoint, 1, static (_, v) => v + 1);
     }
 
     public long Get(string endpoint)
     {
-        throw new NotImplementedException();
+        EnsureEndpointIsValid(endpoint);
+
+        if (_dict.TryGetValue(endpoint, out var value)) return value;
+
+        return 0;
     }
 
     public IReadOnlyDictionary<string, long> Snapshot()
     {
-        throw new NotImplementedException();
+        return new ReadOnlyDictionary<string, long>(_dict.ToDictionary(i => i.Key, i => i.Value, StringComparer.OrdinalIgnoreCase));
+    }
+
+    void EnsureEndpointIsValid(string endpoint)
+    {
+        if (endpoint ==  null)
+        {
+            throw new ArgumentNullException(nameof(endpoint));
+        }
     }
 }
+
+
+
+
+/*
+ public sealed class RequestCounter
+{
+    Dictionary<string, long> _dict = new(StringComparer.OrdinalIgnoreCase);
+    Lock _lock = new();
+
+    public long Total { 
+        get {
+            lock(_lock)
+            {
+                return _dict.Sum(i => i.Value);
+            };
+        }
+    }
+
+    public void Increment(string endpoint)
+    {
+        EnsureEndpointIsValid(endpoint);
+        
+        lock(_lock)
+        {
+            if (!_dict.TryGetValue(endpoint, out var curVal))
+            {
+                _dict[endpoint] = 1;
+            } else
+            {
+                _dict[endpoint] = curVal + 1;
+            }
+        }
+    }
+
+    public long Get(string endpoint)
+    {
+        EnsureEndpointIsValid(endpoint);
+
+        lock(_lock)
+        {
+            if (_dict.TryGetValue(endpoint, out var value)) return value;
+
+            return 0;
+        }
+    }
+
+    public IReadOnlyDictionary<string, long> Snapshot()
+    {
+        lock(_lock)
+        {
+            return new ReadOnlyDictionary<string, long>(_dict.ToDictionary(i => i.Key, i => i.Value, StringComparer.OrdinalIgnoreCase));
+        }
+    }
+
+    void EnsureEndpointIsValid(string endpoint)
+    {
+        if (endpoint ==  null)
+        {
+            throw new ArgumentNullException(nameof(endpoint));
+        }
+    }
+}
+ */

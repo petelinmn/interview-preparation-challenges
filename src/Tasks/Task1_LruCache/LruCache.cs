@@ -20,7 +20,7 @@ namespace Tasks.Task1_LruCache;
 // Нельзя использовать готовые реализации кэша (MemoryCache и т.п.).
 // Стандартные коллекции (Dictionary, LinkedList, ...) — можно.
 //
-// Проверка:  dotnet test --filter "FullyQualifiedName~Task1"
+// Проверка:  dotnet test --filter "FullyQualifiedName~Task1_"
 // ============================================================================
 
 // Структуры данных:

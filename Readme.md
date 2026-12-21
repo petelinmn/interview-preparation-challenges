@@ -11,7 +11,7 @@
 2. Реализуй класс и запусти тесты задачи:
 
    ```
-   dotnet test --filter "FullyQualifiedName~Task10"
+   dotnet test --filter "FullyQualifiedName~Task10_"
    ```
 
 3. Если застрял, в некоторых заготовках есть блок «Подсказки»: читай их по одной.
@@ -19,13 +19,70 @@
    Чтобы прогнать тесты против эталона, поменяй в начале тестового файла
    `using Tasks.Task10_Brackets;` на `using Tasks.Task10_Brackets.Solution;`.
 
-Задачи пронумерованы в порядке появления, а ниже упорядочены по сложности.
+Задачи пронумерованы в порядке появления, а ниже сгруппированы по сложности: от уровня 0 (ознакомительные) до уровня 3. В уровнях 1 и 2 по 20 задач, в уровне 0 — 50, в уровне 3 — 5.
 
 ## Разминка
 
 | Задача | Файл | О чём |
 |---|---|---|
 | Вопросы по async/await | [src/Warmup/Program.cs](src/Warmup/Program.cs) | Порядок выполнения, `.Result` и deadlock, отложенное выполнение LINQ. Ответь, не запуская, потом проверь: `dotnet run --project src/Warmup` |
+
+## Уровень 0 — ознакомительные
+
+Очень простые задачи на возможности языка и библиотеки: по одной фиче на задачу. Подходят, чтобы освоиться с C# перед основными уровнями. Задачи 65–78 — примитивы синхронизации и многопоточность, 79–94 — частые слабые места языка. Задачи с пометкой «викторина» (80, 82, 83, 87, 88) нужно решать в голове: впиши предсказание в метод `Expected()`, а тест сверит его с реальным поведением кода.
+
+| # | Задача | Заготовка | Решение | Что тренирует |
+|---|---|---|---|---|
+| 30 | Строки | [TextUtils.cs](src/Tasks/Task30_Strings/TextUtils.cs) | [Solution](src/Tasks/Task30_Strings/Solution/TextUtils.cs) | Методы `string`, `StringBuilder`, `Split`/`Join`, сравнение с культурой и без |
+| 31 | LINQ-разминка | [LinqWarmup.cs](src/Tasks/Task31_Linq/LinqWarmup.cs) | [Solution](src/Tasks/Task31_Linq/Solution/LinqWarmup.cs) | `Where`/`Select`/`GroupBy`/`OrderBy`, отложенное выполнение |
+| 32 | Pattern matching | [Describer.cs](src/Tasks/Task32_PatternMatching/Describer.cs) | [Solution](src/Tasks/Task32_PatternMatching/Solution/Describer.cs) | `switch`-выражения, паттерны свойств, relational и `is not` |
+| 33 | Record `Money` | [Money.cs](src/Tasks/Task33_Records/Money.cs) | [Solution](src/Tasks/Task33_Records/Solution/Money.cs) | `record`, `with`, равенство по значению, валидация в конструкторе |
+| 34 | Работа с null | [NullSafe.cs](src/Tasks/Task34_NullHandling/NullSafe.cs) | [Solution](src/Tasks/Task34_NullHandling/Solution/NullSafe.cs) | `?.`, `??`, `??=`, nullable reference types |
+| 35 | Кортежи | [TupleWarmup.cs](src/Tasks/Task35_Tuples/TupleWarmup.cs) | [Solution](src/Tasks/Task35_Tuples/Solution/TupleWarmup.cs) | Возврат нескольких значений, деконструкция, именованные элементы |
+| 36 | Методы расширения | [StringExtensions.cs](src/Tasks/Task36_Extensions/StringExtensions.cs) | [Solution](src/Tasks/Task36_Extensions/Solution/StringExtensions.cs) | `this`-параметры, расширения для `string` и `IEnumerable<T>` |
+| 37 | Обобщения | [GenericWarmup.cs](src/Tasks/Task37_Generics/GenericWarmup.cs) | [Solution](src/Tasks/Task37_Generics/Solution/GenericWarmup.cs) | Ограничения `where`, обобщённые методы и типы, `default` |
+| 38 | Итераторы | [Sequences.cs](src/Tasks/Task38_Iterators/Sequences.cs) | [Solution](src/Tasks/Task38_Iterators/Solution/Sequences.cs) | `yield return`, ленивость, бесконечные последовательности |
+| 39 | IDisposable и `using` | [ScopedLog.cs](src/Tasks/Task39_Disposable/ScopedLog.cs) | [Solution](src/Tasks/Task39_Disposable/Solution/ScopedLog.cs) | Освобождение ресурсов, порядок `Dispose`, `using`-декларации |
+| 40 | Исключения | [AgeParser.cs](src/Tasks/Task40_Exceptions/AgeParser.cs) | [Solution](src/Tasks/Task40_Exceptions/Solution/AgeParser.cs) | `try`/`catch`/`finally`, свои исключения, фильтры `when` |
+| 41 | Делегаты и события | [ObservableCounter.cs](src/Tasks/Task41_Delegates/ObservableCounter.cs) | [Solution](src/Tasks/Task41_Delegates/Solution/ObservableCounter.cs) | `Action`/`Func`, `event`, замыкания и захват переменных |
+| 42 | Коллекции | [CollectionsWarmup.cs](src/Tasks/Task42_Collections/CollectionsWarmup.cs) | [Solution](src/Tasks/Task42_Collections/Solution/CollectionsWarmup.cs) | `Dictionary`, `HashSet`, `Queue`, `SortedDictionary`: что и когда |
+| 43 | Форматирование | [ReceiptFormatter.cs](src/Tasks/Task43_Formatting/ReceiptFormatter.cs) | [Solution](src/Tasks/Task43_Formatting/Solution/ReceiptFormatter.cs) | Интерполяция, форматные строки, `CultureInfo` |
+| 44 | Дата и время | [DateHelpers.cs](src/Tasks/Task44_DateTime/DateHelpers.cs) | [Solution](src/Tasks/Task44_DateTime/Solution/DateHelpers.cs) | `DateOnly`, `TimeSpan`, границы месяцев, високосные годы |
+| 45 | `[Flags]` enum | [Permissions.cs](src/Tasks/Task45_FlagsEnum/Permissions.cs) | [Solution](src/Tasks/Task45_FlagsEnum/Solution/Permissions.cs) | Битовые операции, `HasFlag`, комбинации прав |
+| 46 | Дробь (struct) | [Fraction.cs](src/Tasks/Task46_Fraction/Fraction.cs) | [Solution](src/Tasks/Task46_Fraction/Solution/Fraction.cs) | `struct`, перегрузка операторов, `IEquatable<T>`, нормализация |
+| 47 | Сетка `Grid<T>` | [Grid.cs](src/Tasks/Task47_Grid/Grid.cs) | [Solution](src/Tasks/Task47_Grid/Solution/Grid.cs) | Индексаторы, `IEnumerable<T>`, проверка границ |
+| 48 | Семантика значений | [ValueSemantics.cs](src/Tasks/Task48_ValueSemantics/ValueSemantics.cs) | [Solution](src/Tasks/Task48_ValueSemantics/Solution/ValueSemantics.cs) | `class` против `struct` против `record struct`, копирование |
+| 49 | `params`, `ref`/`out`/`in` | [LanguageTricks.cs](src/Tasks/Task49_ParamsAndLocals/LanguageTricks.cs) | [Solution](src/Tasks/Task49_ParamsAndLocals/Solution/LanguageTricks.cs) | Локальные функции, `checked`, передача параметров |
+| 65 | Блокирующая очередь | [BlockingQueue.cs](src/Tasks/Task65_Monitor/BlockingQueue.cs) | [Solution](src/Tasks/Task65_Monitor/Solution/BlockingQueue.cs) | `lock`, `Monitor.Wait`/`PulseAll`, ожидание в цикле, таймаут |
+| 66 | Ограничитель параллелизма | [ConcurrencyGate.cs](src/Tasks/Task66_Semaphore/ConcurrencyGate.cs) | [Solution](src/Tasks/Task66_Semaphore/Solution/ConcurrencyGate.cs) | `SemaphoreSlim`, `WaitAsync`, `Release` в `finally`, отмена ожидания |
+| 67 | Сигналы между потоками | [Signals.cs](src/Tasks/Task67_Events/Signals.cs) | [Solution](src/Tasks/Task67_Events/Solution/Signals.cs) | `ManualResetEventSlim` и `AutoResetEvent`: «ворота» и «турникет» |
+| 68 | Запустить всё и дождаться | [ForkJoin.cs](src/Tasks/Task68_Countdown/ForkJoin.cs) | [Solution](src/Tasks/Task68_Countdown/Solution/ForkJoin.cs) | `CountdownEvent`, сбор исключений, таймаут без `Dispose` |
+| 69 | Работа по фазам | [PhasedWork.cs](src/Tasks/Task69_Barrier/PhasedWork.cs) | [Solution](src/Tasks/Task69_Barrier/Solution/PhasedWork.cs) | `Barrier`, post-phase действие, `RemoveParticipant`, выделенные потоки |
+| 70 | Хранилище «читают чаще, чем пишут» | [ReadMostlyStore.cs](src/Tasks/Task70_ReadWriteLock/ReadMostlyStore.cs) | [Solution](src/Tasks/Task70_ReadWriteLock/Solution/ReadMostlyStore.cs) | `ReaderWriterLockSlim`, upgradeable read, `GetOrAdd` без дублей |
+| 71 | Атомарные операции | [AtomicOps.cs](src/Tasks/Task71_Interlocked/AtomicOps.cs) | [Solution](src/Tasks/Task71_Interlocked/Solution/AtomicOps.cs) | `Interlocked`, CAS-цикл, `Volatile`, «ровно один раз» |
+| 72 | Отмена операций | [CancellationWarmup.cs](src/Tasks/Task72_Cancellation/CancellationWarmup.cs) | [Solution](src/Tasks/Task72_Cancellation/Solution/CancellationWarmup.cs) | `CancellationToken`, `Register`, linked-токены, таймаут против отмены |
+| 73 | `Lazy<T>` и потокобезопасность | [LazyInit.cs](src/Tasks/Task73_Lazy/LazyInit.cs) | [Solution](src/Tasks/Task73_Lazy/Solution/LazyInit.cs) | `LazyThreadSafetyMode`, кэширование исключений |
+| 74 | Ambient-контекст | [AmbientContext.cs](src/Tasks/Task74_AmbientContext/AmbientContext.cs) | [Solution](src/Tasks/Task74_AmbientContext/Solution/AmbientContext.cs) | `AsyncLocal` против `ThreadLocal`, поток через `await` |
+| 75 | `ConcurrentDictionary` | [WordIndex.cs](src/Tasks/Task75_ConcurrentDictionary/WordIndex.cs) | [Solution](src/Tasks/Task75_ConcurrentDictionary/Solution/WordIndex.cs) | `AddOrUpdate`, `GetOrAdd` и повторные вызовы фабрики, `Lazy` в значениях |
+| 76 | Ловушки `Task` | [TaskPitfalls.cs](src/Tasks/Task76_TaskPitfalls/TaskPitfalls.cs) | [Solution](src/Tasks/Task76_TaskPitfalls/Solution/TaskPitfalls.cs) | `WhenAll` и все исключения, `async void`, `.Result` против `GetAwaiter().GetResult()` |
+| 77 | Потоки руками | [ThreadBasics.cs](src/Tasks/Task77_Threads/ThreadBasics.cs) | [Solution](src/Tasks/Task77_Threads/Solution/ThreadBasics.cs) | `Thread`, `Join`, foreground/background, захват переменной цикла |
+| 78 | `Parallel.ForEachAsync` и PLINQ | [ParallelLoops.cs](src/Tasks/Task78_ParallelForEach/ParallelLoops.cs) | [Solution](src/Tasks/Task78_ParallelForEach/Solution/ParallelLoops.cs) | Ограничение параллелизма, порядок в PLINQ, потокобезопасные результаты |
+| 79 | Равенство объектов | [ProductCode.cs](src/Tasks/Task79_Equality/ProductCode.cs) | [Solution](src/Tasks/Task79_Equality/Solution/ProductCode.cs) | `Equals`/`GetHashCode`/`==`, `IEquatable<T>`, ключ словаря |
+| 80 | Упаковка и generic math | [BoxingAndNumbers.cs](src/Tasks/Task80_Boxing/BoxingAndNumbers.cs) | [Solution](src/Tasks/Task80_Boxing/Solution/BoxingAndNumbers.cs) | Boxing/unboxing, `INumber<T>`, викторина про `object` |
+| 81 | Числа: подводные камни | [NumberTraps.cs](src/Tasks/Task81_Numbers/NumberTraps.cs) | [Solution](src/Tasks/Task81_Numbers/Solution/NumberTraps.cs) | Переполнение, `%` для отрицательных, `double`, округление `decimal` |
+| 82 | Порядок инициализации (викторина) | [InitOrderQuiz.cs](src/Tasks/Task82_InitOrder/InitOrderQuiz.cs) | [Solution](src/Tasks/Task82_InitOrder/Solution/InitOrderQuiz.cs) | Поля, конструкторы базы и наследника, виртуальный вызов в конструкторе, статика |
+| 83 | Полиморфизм (викторина) | [PolymorphismQuiz.cs](src/Tasks/Task83_Polymorphism/PolymorphismQuiz.cs) | [Solution](src/Tasks/Task83_Polymorphism/Solution/PolymorphismQuiz.cs) | `virtual`/`override` против `new`, выбор перегрузки, `dynamic` |
+| 84 | Явные интерфейсы и default-методы | [ExplicitInterfaces.cs](src/Tasks/Task84_Interfaces/ExplicitInterfaces.cs) | [Solution](src/Tasks/Task84_Interfaces/Solution/ExplicitInterfaces.cs) | Explicit implementation, default interface members |
+| 85 | Сортировка | [SortingWarmup.cs](src/Tasks/Task85_Sorting/SortingWarmup.cs) | [Solution](src/Tasks/Task85_Sorting/Solution/SortingWarmup.cs) | Устойчивость, `ThenBy`, компараторы, null |
+| 86 | Изменение коллекции при обходе | [SafeMutation.cs](src/Tasks/Task86_Mutation/SafeMutation.cs) | [Solution](src/Tasks/Task86_Mutation/Solution/SafeMutation.cs) | Версии `List<T>`, удаление за O(n), copy-on-write для событий |
+| 87 | Изменяемые структуры (викторина) | [StructQuiz.cs](src/Tasks/Task87_MutableStruct/StructQuiz.cs) | [Solution](src/Tasks/Task87_MutableStruct/Solution/StructQuiz.cs) | Копирование `struct`, defensive copy, `ref`-локальные |
+| 88 | `Nullable<T>` | [NullableValues.cs](src/Tasks/Task88_NullableValues/NullableValues.cs) | [Solution](src/Tasks/Task88_NullableValues/Solution/NullableValues.cs) | Поднятые операторы, трёхзначная логика `bool?`, викторина |
+| 89 | Разбор `enum` | [EnumParsing.cs](src/Tasks/Task89_Enums/EnumParsing.cs) | [Solution](src/Tasks/Task89_Enums/Solution/EnumParsing.cs) | Ловушки `Enum.TryParse`, `IsDefined`, `default(enum)` |
+| 90 | Современный синтаксис C# | [ModernSyntax.cs](src/Tasks/Task90_ModernSyntax/ModernSyntax.cs) | [Solution](src/Tasks/Task90_ModernSyntax/Solution/ModernSyntax.cs) | Первичные конструкторы, `required`/`init`, выражения коллекций, диапазоны |
+| 91 | Вариантность | [VarianceWarmup.cs](src/Tasks/Task91_Variance/VarianceWarmup.cs) | [Solution](src/Tasks/Task91_Variance/Solution/VarianceWarmup.cs) | `in`/`out`, ковариантность массивов, `Action`/`Func` |
+| 92 | `IAsyncDisposable` | [AsyncResources.cs](src/Tasks/Task92_AsyncDisposable/AsyncResources.cs) | [Solution](src/Tasks/Task92_AsyncDisposable/Solution/AsyncResources.cs) | `await using`, `await foreach` с `break`, идемпотентный `DisposeAsync` |
+| 93 | Проверка аргументов в итераторах | [SafeIterators.cs](src/Tasks/Task93_IteratorValidation/SafeIterators.cs) | [Solution](src/Tasks/Task93_IteratorValidation/Solution/SafeIterators.cs) | Отложенное выполнение `yield`, внешний метод + локальный итератор |
+| 94 | Подводные камни `record` | [Cart.cs](src/Tasks/Task94_RecordTraps/Cart.cs) | [Solution](src/Tasks/Task94_RecordTraps/Solution/Cart.cs) | Равенство коллекций, поверхностный `with`, защитная копия |
 
 ## Уровень 1 — лёгкие
 
@@ -47,6 +104,12 @@
 | 26 | Таймаут операции | [WithTimeout.cs](src/Tasks/Task26_Timeout/WithTimeout.cs) | [Solution](src/Tasks/Task26_Timeout/Solution/WithTimeout.cs) | `WaitAsync`, кооперативная отмена, таймаут против отмены |
 | 27 | Callback в Task | [CallbackAdapter.cs](src/Tasks/Task27_CallbackToTask/CallbackAdapter.cs) | [Solution](src/Tasks/Task27_CallbackToTask/Solution/CallbackAdapter.cs) | `TaskCompletionSource`, `TrySet*`, продолжения |
 | 28 | Постраничное чтение | [Paginator.cs](src/Tasks/Task28_Pagination/Paginator.cs) | [Solution](src/Tasks/Task28_Pagination/Solution/Paginator.cs) | `IAsyncEnumerable<T>`, ленивость, `[EnumeratorCancellation]` |
+| 29 | Разбор `key=value` без аллокаций | [KeyValueParser.cs](src/Tasks/Task29_SpanParser/KeyValueParser.cs) | [Solution](src/Tasks/Task29_SpanParser/Solution/KeyValueParser.cs) | `ReadOnlySpan<char>`, срезы вместо `Substring`, `Span` против `Memory<T>` |
+| 50 | Two Sum | [TwoSum.cs](src/Tasks/Task50_TwoSum/TwoSum.cs) | [Solution](src/Tasks/Task50_TwoSum/Solution/TwoSum.cs) | `Dictionary` для поиска пары, один проход, переполнение `int` |
+| 51 | Группы анаграмм | [AnagramGroups.cs](src/Tasks/Task51_Anagrams/AnagramGroups.cs) | [Solution](src/Tasks/Task51_Anagrams/Solution/AnagramGroups.cs) | Нормализованный ключ, `GroupBy`, порядок результата |
+| 52 | Сжатие RLE | [RunLengthEncoding.cs](src/Tasks/Task52_RunLength/RunLengthEncoding.cs) | [Solution](src/Tasks/Task52_RunLength/Solution/RunLengthEncoding.cs) | Кодирование и декодирование, граничные случаи, `StringBuilder` |
+| 53 | Очередь на двух стеках | [StackQueue.cs](src/Tasks/Task53_StackQueue/StackQueue.cs) | [Solution](src/Tasks/Task53_StackQueue/Solution/StackQueue.cs) | Амортизированная сложность O(1), перелив стеков |
+| 54 | Запись частями | [ChunkedWriter.cs](src/Tasks/Task54_ChunkedWriter/ChunkedWriter.cs) | [Solution](src/Tasks/Task54_ChunkedWriter/Solution/ChunkedWriter.cs) | `ReadOnlyMemory<byte>`, `Stream.WriteAsync`, срезы без копирования |
 
 ## Уровень 2 — средние
 
@@ -64,6 +127,16 @@
 | 21 | Объединение в пачки | [Batcher.cs](src/Tasks/Task21_Batcher/Batcher.cs) | [Solution](src/Tasks/Task21_Batcher/Solution/Batcher.cs) | `TaskCompletionSource` на пачку, сброс по размеру или времени |
 | 22 | Конвейер на `Channel<T>` | [Pipeline.cs](src/Tasks/Task22_Pipeline/Pipeline.cs) | [Solution](src/Tasks/Task22_Pipeline/Solution/Pipeline.cs) | Backpressure, закрытие каналов, остановка всех стадий по первой ошибке |
 | 23 | Периодическая фоновая задача | [PeriodicWorker.cs](src/Tasks/Task23_PeriodicWorker/PeriodicWorker.cs) | [Solution](src/Tasks/Task23_PeriodicWorker/Solution/PeriodicWorker.cs) | Фоновый цикл, graceful shutdown, почему не `async void` |
+| 55 | Min-куча | [MinHeap.cs](src/Tasks/Task55_MinHeap/MinHeap.cs) | [Solution](src/Tasks/Task55_MinHeap/Solution/MinHeap.cs) | Массив как дерево, `SiftUp`/`SiftDown`, `IComparer<T>` |
+| 56 | Кратчайший путь в лабиринте | [Maze.cs](src/Tasks/Task56_Maze/Maze.cs) | [Solution](src/Tasks/Task56_Maze/Solution/Maze.cs) | BFS по сетке, восстановление пути |
+| 57 | Порядок зависимостей | [DependencyResolver.cs](src/Tasks/Task57_TopoSort/DependencyResolver.cs) | [Solution](src/Tasks/Task57_TopoSort/Solution/DependencyResolver.cs) | Топологическая сортировка (Кана), обнаружение циклов |
+| 58 | Бегущая медиана | [RunningMedian.cs](src/Tasks/Task58_RunningMedian/RunningMedian.cs) | [Solution](src/Tasks/Task58_RunningMedian/Solution/RunningMedian.cs) | Две кучи (`PriorityQueue`), балансировка |
+| 59 | Калькулятор выражений | [Calculator.cs](src/Tasks/Task59_Calculator/Calculator.cs) | [Solution](src/Tasks/Task59_Calculator/Solution/Calculator.cs) | Рекурсивный спуск, приоритеты и скобки, унарный минус |
+| 60 | Слияние K отсортированных потоков | [KWayMerge.cs](src/Tasks/Task60_KWayMerge/KWayMerge.cs) | [Solution](src/Tasks/Task60_KWayMerge/Solution/KWayMerge.cs) | `PriorityQueue`, ленивое слияние, бесконечные источники |
+| 61 | Union-Find | [UnionFind.cs](src/Tasks/Task61_UnionFind/UnionFind.cs) | [Solution](src/Tasks/Task61_UnionFind/Solution/UnionFind.cs) | Сжатие путей, ранги, подсчёт компонент |
+| 62 | Максимум в скользящем окне | [SlidingWindow.cs](src/Tasks/Task62_SlidingWindow/SlidingWindow.cs) | [Solution](src/Tasks/Task62_SlidingWindow/Solution/SlidingWindow.cs) | Монотонная дека, O(n) |
+| 63 | Консистентное хеширование | [ConsistentHashRing.cs](src/Tasks/Task63_ConsistentHash/ConsistentHashRing.cs) | [Solution](src/Tasks/Task63_ConsistentHash/Solution/ConsistentHashRing.cs) | Кольцо с виртуальными узлами, бинарный поиск, минимум перемещений |
+| 64 | AsyncManualResetEvent | [AsyncManualResetEvent.cs](src/Tasks/Task64_AsyncEvent/AsyncManualResetEvent.cs) | [Solution](src/Tasks/Task64_AsyncEvent/Solution/AsyncManualResetEvent.cs) | `TaskCompletionSource`, `RunContinuationsAsynchronously`, отмена ожидания |
 
 ## Уровень 3 — сложные
 

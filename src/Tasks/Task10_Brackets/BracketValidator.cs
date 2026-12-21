@@ -39,55 +39,46 @@ public static class BracketValidator
 {
     public static bool IsBalanced(string text)
     {
-        return Check(text) == -1;
+        return FindFirstError(text) == -1;
     }
 
     public static int FindFirstError(string text)
     {
-        return Check(text);
-    }
-
-    private static Dictionary<char, char> _map = new Dictionary<char, char>()
-    {
-        { ']', '[' },
-        { ')', '(' },
-        { '}', '{' }
-    };
-
-    private static int Check(string text)
-    {
-        //"{ items[(i + 1)] }"
         var stack = new Stack<char>();
-
         var index = -1;
-        var openBrackets = _map.Values;
         foreach (var c in text)
         {
             index++;
-            if (_map.TryGetValue(c, out var openBracket))
+            switch (c)
             {
-                if (stack.Count == 0) return index;
-
-                var storedOpenBracket = stack.Pop();
-                if (openBracket != storedOpenBracket) return index;
-
-                continue;
+                case '{' or '(' or '[':
+                    stack.Push(c);
+                    break;
+                
+                case '}' or ')' or ']':
+                    var item = stack.Pop();
+                    if (GetBracket(c) != item)
+                    {
+                        return index;
+                        break;
+                    }
+                    break;
             }
-
-            if (openBrackets.Contains(c))
-            {
-                stack.Push(c);
-                continue;
-            }
-
-            
-
-
-            
         }
 
-        if (stack.Count > 0) return index;
+        if (stack.Count == 0)
+        {
+            return index;
+        }
         
-        return -1;
+        throw new ArgumentException();
     }
+
+    private static char GetBracket(char b) => b switch
+    {
+        ')' => '(',
+        '}' => '{',
+        ']' => '[',
+        _ => '!'
+    };
 }

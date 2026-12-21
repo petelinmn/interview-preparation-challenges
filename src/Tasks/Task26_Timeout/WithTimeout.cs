@@ -34,6 +34,8 @@ public static class WithTimeout
         TimeSpan timeout,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        // var task = operation(cancellationToken);
+        // task.WaitAsync(timeout, cancellationToken);
+        throw new ArgumentException();
     }
 }

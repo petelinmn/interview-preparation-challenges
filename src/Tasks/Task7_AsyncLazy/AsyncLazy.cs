@@ -33,7 +33,7 @@ namespace Tasks.Task7_AsyncLazy;
 //   • Почему плохо вызывать фабрику внутри lock?
 //   • Какие режимы есть у Lazy<T> (LazyThreadSafetyMode) и чем они отличаются?
 //
-// Проверка:  dotnet test --filter "FullyQualifiedName~Task7"
+// Проверка:  dotnet test --filter "FullyQualifiedName~Task7_"
 //
 // Подсказки, если застрянешь (читай по одной):
 //   1. Храни не значение, а Task<T> текущей попытки.

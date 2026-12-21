@@ -44,7 +44,7 @@ namespace Tasks.Task9_KeyedLock;
 //     ключу внутри критической секции (реентерабельность)?
 //   • Хватит ли этого, если сервис запущен в нескольких экземплярах?
 //
-// Проверка:  dotnet test --filter "FullyQualifiedName~Task9"
+// Проверка:  dotnet test --filter "FullyQualifiedName~Task9_"
 //
 // Подсказки, если застрянешь (читай по одной):
 //   1. На каждый ключ — SemaphoreSlim(1, 1): у него есть WaitAsync(ct).

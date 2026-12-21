@@ -42,7 +42,7 @@ namespace Tasks.Task3_RateLimiter;
 //   • Можно ли обойтись без lock (Interlocked / CAS-цикл)? Стоит ли?
 //   • Чем token bucket отличается от fixed window и sliding window?
 //
-// Проверка:  dotnet test --filter "FullyQualifiedName~Task3"
+// Проверка:  dotnet test --filter "FullyQualifiedName~Task3_"
 // ============================================================================
 
 public sealed class TokenBucketRateLimiter(

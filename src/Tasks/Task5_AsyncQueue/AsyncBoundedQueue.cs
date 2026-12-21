@@ -47,7 +47,7 @@ namespace Tasks.Task5_AsyncQueue;
 //   • Что лучше: два SemaphoreSlim или свои очереди ожидающих (TCS)?
 //   • Как не накопить CancellationTokenRegistration (утечка памяти)?
 //
-// Проверка:  dotnet test --filter "FullyQualifiedName~Task5"
+// Проверка:  dotnet test --filter "FullyQualifiedName~Task5_"
 // ============================================================================
 
 public sealed class AsyncBoundedQueue<T>

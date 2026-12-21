@@ -32,14 +32,32 @@ namespace Tasks.Task18_PingPong;
 
 public sealed class PingPong
 {
+    SemaphoreSlim _pingSem = new (1);
+    SemaphoreSlim _pongSem = new (0);
+    private int _rounds;
+
     public PingPong(int rounds)
     {
-        throw new NotImplementedException();
+        if (rounds < 0) throw new ArgumentOutOfRangeException(nameof(rounds));
+        _rounds = rounds;
     }
 
     public Task PingAsync(Action print, CancellationToken cancellationToken = default) =>
-        throw new NotImplementedException();
+        Do(print, _pingSem, _pongSem, cancellationToken);
 
     public Task PongAsync(Action print, CancellationToken cancellationToken = default) =>
-        throw new NotImplementedException();
+        Do(print, _pongSem, _pingSem, cancellationToken);
+
+
+    private async Task Do(Action print, SemaphoreSlim cur, SemaphoreSlim other, CancellationToken ct = default)
+    {
+        if (print == null) throw new ArgumentNullException(nameof(print));
+        
+        for (var i = 0; i < _rounds; i++)
+        {
+            await cur.WaitAsync(ct);
+            print();
+            other.Release();
+        }
+    }
 }

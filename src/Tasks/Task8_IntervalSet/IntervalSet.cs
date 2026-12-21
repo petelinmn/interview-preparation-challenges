@@ -38,7 +38,7 @@ namespace Tasks.Task8_IntervalSet;
 //   • Какие граничные случаи легко пропустить? (Касание, полное
 //     поглощение, Remove, попадающий в "дыру".)
 //
-// Проверка:  dotnet test --filter "FullyQualifiedName~Task8"
+// Проверка:  dotnet test --filter "FullyQualifiedName~Task8_"
 //
 // Подсказки, если застрянешь (читай по одной):
 //   1. Храни start -> end в SortedList<int, int>: Keys и Values индексируются,
