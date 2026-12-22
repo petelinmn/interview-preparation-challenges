@@ -1,0 +1,15 @@
+# Локальная песочница для заданий. Пароль только для учебного контейнера.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: learn-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
