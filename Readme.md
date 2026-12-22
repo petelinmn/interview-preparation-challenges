@@ -19,7 +19,7 @@
    Чтобы прогнать тесты против эталона, поменяй в начале тестового файла
    `using Tasks.Task10_Brackets;` на `using Tasks.Task10_Brackets.Solution;`.
 
-Задачи пронумерованы в порядке появления, а ниже сгруппированы по сложности: от уровня 0 (ознакомительные) до уровня 3. В уровнях 1 и 2 по 20 задач, в уровне 0 — 50, в уровне 3 — 5.
+Задачи пронумерованы в порядке появления, а ниже сгруппированы по сложности: от уровня 0 (ознакомительные) до уровня 3. В уровнях 1 и 2 по 20 задач, в уровне 0 — 50, в уровне 3 — 5. Отдельно, вне уровней, лежат задачи с собеседований.
 
 ## Разминка
 
@@ -153,11 +153,36 @@
 Задача 7 — упрощённая задача 2 (один ключ, без TTL). Если задача 2 идёт тяжело,
 реши сначала задачу 7.
 
+## Задачи с собеседований
+
+Задачи в том виде, в каком их дают на собеседованиях: небольшой сервис с несколькими зависимостями. Задача 95 — с настоящего собеседования, остальные сделаны по её образцу. На собеседовании такие задачи обычно дают почти без условия: класс с зависимостями и пустой метод. Сигнатуру, обработку ошибок и параллельность нужно предложить самому. Поэтому в заготовке есть вопросы, которые стоит задать интервьюеру. Попробуй ответить на них, прежде чем читать требования.
+
+Задачи отсортированы по сложности. Начинай с лёгкой.
+
+| # | Сложность | Задача | Заготовка | Решение | Что тренирует |
+|---|---|---|---|---|---|
+| 96 | лёгкая | Карточка заказа из трёх сервисов | [OrderDetailsService.cs](src/Tasks/InterviewTasks/Task96_OrderDetails/OrderDetailsService.cs) | [Solution](src/Tasks/InterviewTasks/Task96_OrderDetails/Solution/OrderDetailsService.cs) | Граф зависимостей между вызовами, запуск независимого запроса сразу, критичные и некритичные ошибки |
+| 100 | лёгкая | Регистрация пользователя | [RegistrationService.cs](src/Tasks/InterviewTasks/Task100_Registration/RegistrationService.cs) | [Solution](src/Tasks/InterviewTasks/Task100_Registration/Solution/RegistrationService.cs) | Порядок побочных эффектов, гонка «проверил, потом вставил» и уникальный индекс, некритичная ошибка письма |
+| 101 | лёгкая | Уведомление с запасными каналами | [NotificationRouter.cs](src/Tasks/InterviewTasks/Task101_NotificationFallback/NotificationRouter.cs) | [Solution](src/Tasks/InterviewTasks/Task101_NotificationFallback/Solution/NotificationRouter.cs) | Цепочка запасных вариантов, порядок по умолчанию при ошибке настроек, отмена против ошибки канала |
+| 102 | лёгкая | Расчёт стоимости корзины | [CartPricingService.cs](src/Tasks/InterviewTasks/Task102_CartPricing/CartPricingService.cs) | [Solution](src/Tasks/InterviewTasks/Task102_CartPricing/Solution/CartPricingService.cs) | Бизнес-правила скидок, `decimal` и округление, срок купона через `TimeProvider`, два независимых запроса параллельно |
+| 95 | средняя | Обогащение событий (кэш → БД → отправка) | [UserEnricher.cs](src/Tasks/InterviewTasks/Task95_UserEnricher/UserEnricher.cs) | [Solution](src/Tasks/InterviewTasks/Task95_UserEnricher/Solution/UserEnricher.cs) | Cache-aside, дедупликация, `Parallel.ForEachAsync` с лимитом, непотокобезопасный отправитель, `WaitAsync` для отмены |
+| 97 | средняя | Лучшая цена от поставщиков | [PriceAggregator.cs](src/Tasks/InterviewTasks/Task97_BestPrice/PriceAggregator.cs) | [Solution](src/Tasks/InterviewTasks/Task97_BestPrice/Solution/PriceAggregator.cs) | Таймаут на каждого поставщика, связанные токены, таймаут против отмены пользователем, поставщик, который не слушает токен |
+| 98 | средняя | Импорт товаров пачками | [ProductImporter.cs](src/Tasks/InterviewTasks/Task98_BatchImport/ProductImporter.cs) | [Solution](src/Tasks/InterviewTasks/Task98_BatchImport/Solution/ProductImporter.cs) | `IAsyncEnumerable`, пачки без загрузки всего файла, валидация, повтор пачки, переиспользованный буфер |
+| 103 | средняя | Резерв товара с оптимистичной блокировкой | [StockReservationService.cs](src/Tasks/InterviewTasks/Task103_StockReservation/StockReservationService.cs) | [Solution](src/Tasks/InterviewTasks/Task103_StockReservation/Solution/StockReservationService.cs) | Версии записей, перечитать при конфликте, всё-или-ничего, почему `lock` не спасает при нескольких серверах |
+| 104 | средняя | Отправка вебхука с повторами | [WebhookSender.cs](src/Tasks/InterviewTasks/Task104_WebhookRetry/WebhookSender.cs) | [Solution](src/Tasks/InterviewTasks/Task104_WebhookRetry/Solution/WebhookSender.cs) | Какие HTTP-коды повторять, экспоненциальная пауза с потолком, `Retry-After`, пауза как зависимость |
+| 105 | средняя | Оформление заказа (сага) | [OrderPlacementService.cs](src/Tasks/InterviewTasks/Task105_OrderSaga/OrderPlacementService.cs) | [Solution](src/Tasks/InterviewTasks/Task105_OrderSaga/Solution/OrderPlacementService.cs) | Компенсации в обратном порядке, исходное исключение через `throw;`, ошибка компенсации в лог |
+| 106 | средняя | Синхронизация по страницам с контрольной точкой | [UserSync.cs](src/Tasks/InterviewTasks/Task106_CheckpointSync/UserSync.cs) | [Solution](src/Tasks/InterviewTasks/Task106_CheckpointSync/Solution/UserSync.cs) | Курсоры, «записать, потом сохранить курсор», идемпотентный upsert, защита от зацикливания |
+| 99 | сложная | Конвертер валют с кэшем курсов | [CurrencyConverter.cs](src/Tasks/InterviewTasks/Task99_CurrencyConverter/CurrencyConverter.cs) | [Solution](src/Tasks/InterviewTasks/Task99_CurrencyConverter/Solution/CurrencyConverter.cs) | Cache stampede, `Task` в словаре, TTL через `TimeProvider`, ошибка не кэшируется, общая загрузка и отмена одного вызывающего |
+| 107 | сложная | Публикация из outbox | [OutboxPublisher.cs](src/Tasks/InterviewTasks/Task107_Outbox/OutboxPublisher.cs) | [Solution](src/Tasks/InterviewTasks/Task107_Outbox/Solution/OutboxPublisher.cs) | Порядок внутри агрегата и параллельность между агрегатами, пропуск хвоста после ошибки, пометка опубликованного при отмене |
+| 108 | сложная | Пересчёт с объединением запросов | [RecalculationScheduler.cs](src/Tasks/InterviewTasks/Task108_Coalescing/RecalculationScheduler.cs) | [Solution](src/Tasks/InterviewTasks/Task108_Coalescing/Solution/RecalculationScheduler.cs) | Один пересчёт на клиента, «записаться на следующий», гонка в момент окончания, без утечки состояния |
+| 109 | сложная | Фича-флаги со stale-while-revalidate | [FeatureFlags.cs](src/Tasks/InterviewTasks/Task109_StaleWhileRevalidate/FeatureFlags.cs) | [Solution](src/Tasks/InterviewTasks/Task109_StaleWhileRevalidate/Solution/FeatureFlags.cs) | Старое значение сразу и обновление в фоне, предел устаревания, ненаблюдаемые исключения фоновой задачи |
+
 ## Структура репозитория
 
 ```
 src/Tasks/TaskN_Name/            заготовка задачи
 src/Tasks/TaskN_Name/Solution/   решение с разбором
+src/Tasks/InterviewTasks/        задачи с собеседований (та же структура)
 src/Warmup/                      вопросы-разминка
 tests/Tasks.Tests/               тесты (по файлу на задачу)
 tests/Tasks.Tests/Infrastructure ручное время (ManualTimeProvider) и хелперы ожидания
