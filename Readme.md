@@ -6,3 +6,4 @@
 |---|---|
 | [dotnet/](dotnet/README.md) | C# / .NET: задачи для live coding с тестами и решениями, включая задачи с собеседований |
 | [postgresql/](postgresql/README.md) | PostgreSQL: песочница `shop` с данными, задания на EXPLAIN, индексы, JOIN, оконные функции и CTE, ответы под спойлерами |
+| [system-design/](system-design/README.md) | System Design: задачи на проектирование систем, шаблон ответа, эталонные решения и чек-листы самопроверки |
