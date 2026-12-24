@@ -6,6 +6,9 @@
 |---|---|
 | `dotnet/` | C# / .NET, задачи для live coding (решение `dotnet/Interview.sln`) |
 | `postgresql/` | песочница PostgreSQL: база `shop` и тренировки по темам |
+| `golang/` | Go, задачи для live coding (модуль `golang/go.mod`) |
+| `rust/` | Rust, задачи для live coding (крейт `rust/Cargo.toml`) |
+| `python/` | Python, задачи для live coding (`unittest`, `python/tasks/`) |
 
 Новая технология: отдельная папка в корне со своим `README.md` и строка в корневом `Readme.md`.
 
@@ -25,6 +28,29 @@
 - `database/init.sql` создаёт базу `shop` (в схеме только первичные ключи, данные воспроизводимы через `setseed`), `database/docker-compose.yml` поднимает `learn-postgres` (postgres:17-alpine).
 - `exercises/NN-тема.md`: задачи от лёгких к сложным, решения под `<details>`, числа «Проверь себя» сняты на данных из `init.sql`. Если меняешь `init.sql`, числа нужно перепроверить.
 - Задачи, меняющие данные, выполняются в `BEGIN ... ROLLBACK` или на временных таблицах.
+
+## Go (`golang/`)
+
+- Go 1.25+, только стандартная библиотека (без внешних зависимостей). Команды запускай из `golang/`.
+- Задача `tasks/NN_name/`: `types.go` (общие типы), `stub.go` (тег `//go:build !solution`, условие и `panic("not implemented")`), `solution.go` (тег `//go:build solution`, решение с разбором), `name_test.go`. Сигнатуры в заготовке и решении должны совпадать.
+- Против эталона: `go test -tags solution ./tasks/NN_name`, против заготовки: `go test ./tasks/NN_name` (пакет падает на первой панике).
+- Тесты со временем и утечками горутин пишутся на `testing/synctest` (`synctest.Test`, `synctest.Wait`); решения используют настоящие `time.*`, без своих часов. После `time.Sleep` в тесте вызывай `synctest.Wait()`, прежде чем проверять результат фоновой горутины.
+- Каждая блокирующая операция в решении идёт через `select` с `ctx.Done()`; при готовности нескольких веток `select` Go выбирает случайную, поэтому нужные проверки (например, отмены) делай до него.
+- Новая задача: заготовка, решение, тесты и строка в таблице `golang/README.md` (сортировка по сложности). Перед «готово»: `go vet ./...`, `gofmt -l .`, `go test -tags solution -count=5 ./...` проходит, а `go test ./...` падает во всех пакетах.
+
+## Rust (`rust/`)
+
+- Edition 2024, только стандартная библиотека. Команды запускай из `rust/`.
+- Задача `src/tNN_name/`: `mod.rs` (выбор по фиче), `stub.rs` (условие и `todo!()`), `solution.rs` (решение с разбором), `tests.rs`. Новый модуль добавь в `src/lib.rs`. Заготовка обязана компилироваться, иначе ломается весь крейт: для трейтов добавляй `impl` с `todo!()`.
+- Против эталона: `cargo test --features solution`, против заготовки: `cargo test` (все тесты падают). Перед «готово» ещё `cargo fmt`.
+- Новая задача: заготовка, решение, тесты и строка в `rust/README.md` (сортировка по сложности).
+
+## Python (`python/`)
+
+- Python 3.11+, только стандартная библиотека, `unittest`. В bash `python` это заглушка Microsoft Store: запускай `py -3.13`. Команды из `python/`.
+- Задача `tasks/tNN_name/`: `__init__.py` (подключает `stub` или `solution` по `SOLUTION=1`), `stub.py`, `solution.py`, `test_*.py` (импорт из `.`).
+- Против эталона: `SOLUTION=1 py -3.13 -W error -m unittest discover -t . -s tasks`, против заготовки: то же без переменной (все тесты падают). В докстрингах не пиши одиночные `\W`, `\w`: это SyntaxWarning.
+- Новая задача: заготовка, решение, тесты и строка в `python/README.md` (сортировка по сложности).
 
 ## Правила
 

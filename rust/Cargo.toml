@@ -1,0 +1,10 @@
+[package]
+name = "interview_rust"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+# cargo test --features solution — прогнать тесты против эталонных решений
+solution = []
+
+[dependencies]
