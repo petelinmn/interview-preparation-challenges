@@ -36,6 +36,8 @@ employees.manager_id → employees (дерево подчинения)
 | categories | 104 | дерево для рекурсивного CTE |
 | employees | 300 | дерево подчинения, `salary`, `department` |
 
+Впервые на SQL? Начни с [учебника для .NET-разработчика](tutorial/README.md): 13 уроков с мини-упражнениями.
+
 ## Задания
 
 1. **EXPLAIN.** `EXPLAIN (ANALYZE, BUFFERS)` для заказов клиента 42 с сортировкой по дате. Сейчас Parallel Seq Scan (~50 мс). Какой индекс уберёт и фильтр, и сортировку? Сравни планы до и после.

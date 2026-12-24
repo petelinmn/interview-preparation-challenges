@@ -1,0 +1,222 @@
+# Урок 3. Агрегаты и `GROUP BY`
+
+Время: ~45 минут. Схема и запуск: [README](../README.md).
+
+## C# → SQL
+
+| LINQ | SQL |
+|---|---|
+| `.Count()` | `count(*)` |
+| `.Count(x => x.IsVip)` | `count(*) FILTER (WHERE is_vip)` |
+| `.Sum(x => x.Total)`, `.Average`, `.Min`, `.Max` | `sum(total)`, `avg(total)`, `min`, `max` |
+| `.GroupBy(x => x.Status).Select(g => new { g.Key, N = g.Count() })` | `SELECT status, count(*) FROM orders GROUP BY status` |
+| `.GroupBy(...).Where(g => g.Count() > 10)` | `... GROUP BY ... HAVING count(*) > 10` |
+| `string.Join(", ", names)` | `string_agg(name, ', ')` |
+| `.ToList()` внутри группы | `array_agg(x)`, `jsonb_agg(x)` |
+| `.Any()`, `.All()` | `bool_or(cond)`, `bool_and(cond)` |
+| `.Distinct().Count()` | `count(DISTINCT x)` |
+
+## Главное
+
+**Агрегат сворачивает группу строк в одно значение.** Без `GROUP BY` вся таблица — одна группа (результат ровно одна строка, даже если таблица пуста: `count(*)` = 0, а `sum` = `NULL`).
+
+**Правило `GROUP BY`:** каждая колонка в `SELECT`, не обёрнутая в агрегат, должна быть в `GROUP BY` (или функционально зависеть от первичного ключа, который в нём есть). Иначе ошибка `must appear in the GROUP BY clause`.
+
+**`WHERE` против `HAVING`.** `WHERE` фильтрует **строки до** группировки (и работает с индексами); `HAVING` фильтрует **группы после** агрегации. Условие без агрегата пиши в `WHERE`: так отбрасывается больше раньше.
+
+**`count(*)` против `count(x)` против `count(DISTINCT x)`:** все строки / строки с не-`NULL` в `x` / различные не-`NULL` значения. `sum`/`avg` по пустому набору или набору из одних `NULL` дают `NULL`, поэтому `COALESCE(sum(x), 0)`. `avg` по `integer` возвращает `numeric` (без усечения).
+
+**`FILTER (WHERE ...)`** — условная агрегация в одном проходе (замена `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`): `count(*) FILTER (WHERE status = 'paid')`. Так делают «сводные» отчёты: несколько метрик за один скан таблицы.
+
+**Группировка по выражению** допустима: `GROUP BY date_trunc('month', created_at)`; в `ORDER BY` и `GROUP BY` можно ссылаться на псевдоним или номер колонки (`GROUP BY 1` — удобно в `psql`, в коде лучше имена).
+
+**Порядок строк** после `GROUP BY` не определён: добавляй `ORDER BY`.
+
+**`ROLLUP` / `CUBE` / `GROUPING SETS`** добавляют итоговые строки (`NULL` в колонке означает «итого»).
+
+## Примеры
+
+Количество заказов по статусам и общая сумма:
+
+@@sql
+SELECT status,
+       count(*)                        AS orders,
+       round(avg(total_amount), 2)     AS avg_total,
+       sum(total_amount)               AS revenue
+FROM orders
+GROUP BY status
+ORDER BY status;
+@@end
+
+`HAVING`: страны с более чем 10 000 клиентов.
+
+@@sql
+SELECT country_code, count(*) AS customers
+FROM customers
+GROUP BY country_code
+HAVING count(*) > 10000
+ORDER BY customers DESC;
+@@end
+
+Несколько метрик за один проход (`FILTER`) и список значений:
+
+@@sql
+SELECT count(*)                                   AS orders,
+       count(*) FILTER (WHERE status = 'paid')     AS paid,
+       count(*) FILTER (WHERE status = 'cancelled') AS cancelled,
+       round(100.0 * count(*) FILTER (WHERE status = 'cancelled') / count(*), 1) AS cancelled_pct
+FROM orders;
+@@end
+
+@@sql
+SELECT customer_id,
+       count(*)                     AS orders,
+       string_agg(status, ',' ORDER BY id) AS statuses,
+       array_agg(id ORDER BY id)    AS ids
+FROM orders
+WHERE customer_id IN (42, 43)
+GROUP BY customer_id
+ORDER BY customer_id;
+@@end
+
+Агрегат без строк:
+
+@@sql
+SELECT count(*) AS cnt, sum(total_amount) AS total, max(total_amount) AS top
+FROM orders
+WHERE status = 'no_such_status';
+@@end
+
+Ошибка группировки:
+
+@@sql err
+SELECT status, customer_id, count(*) FROM orders GROUP BY status;
+@@end
+
+Итоги через `ROLLUP`:
+
+@@sql
+SELECT status, count(*) AS orders
+FROM orders
+GROUP BY ROLLUP (status)
+ORDER BY status NULLS LAST;
+@@end
+
+## Упражнения
+
+### 1. Сводка по клиентам
+Выведи по странам: код, число клиентов, число VIP, процент VIP (1 знак). Только страны, где клиентов больше 5000, по убыванию числа клиентов.
+
+<details><summary>Решение</summary>
+
+@@sql
+SELECT country_code,
+       count(*)                                         AS customers,
+       count(*) FILTER (WHERE is_vip)                   AS vip,
+       round(100.0 * count(*) FILTER (WHERE is_vip) / count(*), 1) AS vip_pct
+FROM customers
+GROUP BY country_code
+HAVING count(*) > 5000
+ORDER BY customers DESC, country_code;
+@@end
+</details>
+
+### 2. Выручка по месяцам 2025 года
+Для заказов со статусами `paid`, `shipped`, `delivered` за 2025 год выведи по месяцам: месяц (первое число), число заказов и выручку. Отсортируй по месяцу.
+
+<details><summary>Решение</summary>
+
+@@sql
+SELECT date_trunc('month', created_at)::date AS month,
+       count(*)                              AS orders,
+       sum(total_amount)                     AS revenue
+FROM orders
+WHERE status IN ('paid', 'shipped', 'delivered')
+  AND created_at >= '2025-01-01' AND created_at < '2026-01-01'
+GROUP BY 1
+ORDER BY 1;
+@@end
+
+Условие по дате идёт в `WHERE` (до группировки), а не в `HAVING`. `GROUP BY 1` — группировка по первой колонке `SELECT`.
+</details>
+
+### 3. Самые активные клиенты
+Найди клиентов, у которых больше 25 заказов; выведи `customer_id` и число заказов (по убыванию, затем по `customer_id`), не более 5 строк. Сколько таких клиентов всего?
+
+<details><summary>Решение</summary>
+
+@@sql
+SELECT customer_id, count(*) AS orders
+FROM orders
+GROUP BY customer_id
+HAVING count(*) > 25
+ORDER BY orders DESC, customer_id
+LIMIT 5;
+@@end
+
+@@sql
+SELECT count(*) AS heavy_customers
+FROM (SELECT customer_id FROM orders GROUP BY customer_id HAVING count(*) > 25) t;
+@@end
+
+Условие на агрегат возможно только в `HAVING`. Подсчёт групп делается подзапросом (`count(*)` над результатом группировки).
+</details>
+
+### 4. Разные виды счётчика
+Для таблицы `payments`: всего строк, строк с известным методом, число различных методов, число различных заказов с платежом. Затем выручку по методам для успешных (`status = 'ok'`) платежей.
+
+<details><summary>Решение</summary>
+
+@@sql
+SELECT count(*)                  AS payments,
+       count(method)             AS with_method,
+       count(DISTINCT method)    AS methods,
+       count(DISTINCT order_id)  AS orders_paid
+FROM payments;
+@@end
+
+@@sql
+SELECT method, count(*) AS payments, sum(amount) AS amount
+FROM payments
+WHERE status = 'ok'
+GROUP BY method
+ORDER BY amount DESC;
+@@end
+
+Здесь у каждого заказа ровно один платёж, поэтому `payments` и `orders_paid` совпадают; в реальных системах у заказа бывает несколько попыток оплаты, и тогда числа различаются. `count(DISTINCT ...)` считает уникальные значения, а `count(method)` пропускает `NULL`.
+</details>
+
+### 5. Условная сводка в одну строку
+Одним запросом: число товаров, число активных, число неактивных, средняя цена активных, максимальная цена неактивных. (Подсказка: `FILTER`.)
+
+<details><summary>Решение</summary>
+
+@@sql
+SELECT count(*)                                  AS products,
+       count(*) FILTER (WHERE active)            AS active,
+       count(*) FILTER (WHERE NOT active)        AS inactive,
+       round(avg(price) FILTER (WHERE active), 2) AS avg_active_price,
+       max(price) FILTER (WHERE NOT active)      AS max_inactive_price
+FROM products;
+@@end
+
+Альтернатива без `FILTER` — `CASE` внутри агрегата: `avg(CASE WHEN active THEN price END)` (`NULL` пропускается).
+</details>
+
+### 6. Итоги с подытогами
+Выведи число заказов по паре (`status`, год создания) и добавь подытоги по статусу и общий итог (`ROLLUP`). Для читаемости замени `NULL` итоговых строк на `'ALL'`.
+
+<details><summary>Решение</summary>
+
+@@sql
+SELECT COALESCE(status, 'ALL')                         AS status,
+       COALESCE(extract(year FROM created_at)::text, 'ALL') AS year,
+       count(*)                                         AS orders
+FROM orders
+WHERE status IN ('paid', 'new')
+GROUP BY ROLLUP (status, extract(year FROM created_at))
+ORDER BY status, year;
+@@end
+
+Строка `ALL / ALL` — общий итог, `paid / ALL` — подытог по статусу. Если в данных бывает настоящий `NULL`, отличай итоговые строки функцией `GROUPING(col)`.
+</details>
