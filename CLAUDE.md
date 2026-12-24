@@ -58,6 +58,7 @@
 - Задача `tasks/tNN_name/`: `__init__.py` (подключает `stub` или `solution` по `SOLUTION=1`), `stub.py`, `solution.py`, `test_*.py` (импорт из `.`).
 - Против эталона: `SOLUTION=1 py -3.13 -W error -m unittest discover -t . -s tasks`, против заготовки: то же без переменной (все тесты падают). В докстрингах не пиши одиночные `\W`, `\w`: это SyntaxWarning.
 - Новая задача: заготовка, решение, тесты и строка в `python/README.md` (сортировка по сложности).
+- Учебник `tutorial/lNN_тема/` (для .NET-разработчика, индекс `tutorial/README.md`): `LESSON.md`, `test_demo.py` (всегда проходящие примеры), `stub.py`, `solution.py`, `test_<тема>.py`; `__init__.py` урока такой же, как у задач. Проверка: `SOLUTION=1 py -3.13 -W error -m unittest discover -t . -s tutorial` проходит, без переменной падают все тесты, кроме `test_demo`. Тест, который проходит на заготовке, ничего не доказывает: убирай (например, `NotImplementedError` является подклассом `RuntimeError`, не ждите его через `assertRaises(RuntimeError)`). Тесты с потоками и `asyncio` проверяй барьерами и счётчиками, а паузы держи в пределах 10–50 мс.
 
 ## Правила
 
