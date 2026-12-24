@@ -35,6 +35,7 @@ class ProductTests(unittest.TestCase):
 
     def test_is_a_dataclass_with_value_equality(self):
         self.assertTrue(dataclasses.is_dataclass(Product))
+        self.assertEqual(make(sku=" a1 ").sku, "A1")
         self.assertEqual(make(), make())
         self.assertNotEqual(make(), make(name="Mug"))
 

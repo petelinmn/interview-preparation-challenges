@@ -35,11 +35,15 @@ class TransactionTests(unittest.TestCase):
         self.assertEqual(store, {"b": 2})
 
     def test_nested_values_are_isolated(self):
+        class Boom(Exception):
+            pass
+
         store = {"items": [1, 2]}
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(Boom):
             with Transaction(store) as tx:
                 tx.data["items"].append(3)
-                raise RuntimeError
+                self.assertEqual(store["items"], [1, 2])
+                raise Boom
 
         self.assertEqual(store, {"items": [1, 2]})
 
