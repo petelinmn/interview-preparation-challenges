@@ -39,6 +39,10 @@
 - Каждая блокирующая операция в решении идёт через `select` с `ctx.Done()`; при готовности нескольких веток `select` Go выбирает случайную, поэтому нужные проверки (например, отмены) делай до него.
 - Новая задача: заготовка, решение, тесты и строка в таблице `golang/README.md` (сортировка по сложности). Перед «готово»: `go vet ./...`, `gofmt -l .`, `go test -tags solution -count=5 ./...` проходит, а `go test ./...` падает во всех пакетах.
 
+- Учебник `tutorial/NN_тема/` (для .NET-разработчика, индекс `tutorial/README.md`, окружение `tutorial/00_setup.md`): `LESSON.md`, `demo_test.go` (`Example_xxx` с `// Output:`, без пробела в конце строки вывода), `stub.go`, `solution.go`, `<pkg>_test.go`, при необходимости `types.go`. Проверка та же: `go test -tags solution ./tutorial/...` проходит, `go test ./tutorial/...` падает во всех пакетах.
+- Имена пакетов выбирай до генерации файлов и не правь их `sed` по всему набору: он переименует и пути файлов (`strings_test.go`).
+- Тест `synctest` с долгими горутинами заканчивай `time.Sleep(time.Minute)`, иначе паника «main bubble goroutine has exited but blocked goroutines remain».
+
 ## Rust (`rust/`)
 
 - Edition 2024, только стандартная библиотека. Команды запускай из `rust/`.
