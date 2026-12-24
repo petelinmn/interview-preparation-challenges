@@ -1,0 +1,7 @@
+# Упражнение 1. Overlay для prod:
+#   resources: ../base
+#   namePrefix: prod-
+#   labels: env=prod (includeSelectors: true)
+#   replicas: Deployment web -> 3
+#   images: nginx -> newTag "1.29"
+resources: []

@@ -9,4 +9,5 @@
 | [golang/](golang/README.md) | Go: [учебник для .NET-разработчика](golang/tutorial/README.md) (22 урока) и задачи для live coding с тестами и решениями: конкурентность, `context`, `net/http`, `io`, ошибки, дженерики |
 | [rust/](rust/README.md) | Rust: [учебник для .NET-разработчика](rust/src/tutorial/README.md) (20 уроков) и задачи для live coding с тестами и решениями: владение, трейты, ошибки, потоки, дженерики |
 | [python/](python/README.md) | Python: задачи для live coding с тестами и решениями (генераторы, декораторы, dataclass, asyncio) и [учебник для .NET-разработчика](python/tutorial/README.md) |
+| [kubernetes/](kubernetes/README.md) | Kubernetes: [учебник для .NET-разработчика](kubernetes/tutorial/README.md) (14 уроков), упражнения с проверкой на локальном кластере |
 | [system-design/](system-design/README.md) | System Design: задачи на проектирование систем, шаблон ответа, эталонные решения и чек-листы самопроверки |

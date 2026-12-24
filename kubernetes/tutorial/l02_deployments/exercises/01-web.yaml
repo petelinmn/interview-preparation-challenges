@@ -1,0 +1,14 @@
+# Упражнение 1. Deployment web: 3 реплики, nginx:1.28, метка app=web (селектор и шаблон должны совпадать).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  # TODO: replicas, selector
+  template:
+    metadata:
+      # TODO: labels
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.28

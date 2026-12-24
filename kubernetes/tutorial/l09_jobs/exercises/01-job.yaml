@@ -1,0 +1,14 @@
+# Упражнение 1. Job batch: completions 3, parallelism 2, backoffLimit 2; контейнер печатает "work".
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: batch
+spec:
+  # TODO: completions, parallelism, backoffLimit
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: main
+          image: busybox:1.37
+          command: ["sh", "-c", "echo work"]

@@ -1,0 +1,11 @@
+# Упражнение 2. Контейнер должен напечатать "ready" и остаться жить (sleep 3600).
+# Подсказка: command: ["sh", "-c"] и args: ["... ; ..."].
+apiVersion: v1
+kind: Pod
+metadata:
+  name: echo
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      # TODO: command, args

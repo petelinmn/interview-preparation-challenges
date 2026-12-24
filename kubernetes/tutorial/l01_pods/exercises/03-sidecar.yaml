@@ -1,0 +1,13 @@
+# Упражнение 3. Два контейнера и общий emptyDir:
+#   web    (nginx:1.29)   монтирует том в /usr/share/nginx/html
+#   writer (busybox:1.37) монтирует его в /html и каждую секунду пишет `date` в /html/index.html
+apiVersion: v1
+kind: Pod
+metadata:
+  name: with-sidecar
+spec:
+  containers:
+    - name: web
+      image: nginx:1.29
+      # TODO: volumeMounts
+  # TODO: второй контейнер writer и volumes

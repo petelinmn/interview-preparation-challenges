@@ -1,0 +1,35 @@
+# Упражнение 3. Три пода с разными классами QoS:
+#   guaranteed — cpu 100m / memory 64Mi, requests = limits
+#   burstable  — requests cpu 50m / memory 32Mi, limits cpu 200m / memory 64Mi
+#   besteffort — без ресурсов
+apiVersion: v1
+kind: Pod
+metadata:
+  name: guaranteed
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      # TODO: resources
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: burstable
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+      # TODO: resources
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: besteffort
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sleep", "3600"]

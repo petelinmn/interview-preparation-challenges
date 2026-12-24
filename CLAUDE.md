@@ -9,6 +9,7 @@
 | `golang/` | Go, задачи для live coding (модуль `golang/go.mod`) |
 | `rust/` | Rust, задачи для live coding (крейт `rust/Cargo.toml`) |
 | `python/` | Python, задачи для live coding (`unittest`, `python/tasks/`) |
+| `kubernetes/` | Kubernetes, учебник с упражнениями (`kubernetes/tutorial/`, проверка `run.sh`) |
 
 Новая технология: отдельная папка в корне со своим `README.md` и строка в корневом `Readme.md`.
 
@@ -60,6 +61,14 @@
 - Против эталона: `SOLUTION=1 py -3.13 -W error -m unittest discover -t . -s tasks`, против заготовки: то же без переменной (все тесты падают). В докстрингах не пиши одиночные `\W`, `\w`: это SyntaxWarning.
 - Новая задача: заготовка, решение, тесты и строка в `python/README.md` (сортировка по сложности).
 - Учебник `tutorial/lNN_тема/` (для .NET-разработчика, индекс `tutorial/README.md`): `LESSON.md`, `test_demo.py` (всегда проходящие примеры), `stub.py`, `solution.py`, `test_<тема>.py`; `__init__.py` урока такой же, как у задач. Проверка: `SOLUTION=1 py -3.13 -W error -m unittest discover -t . -s tutorial` проходит, без переменной падают все тесты, кроме `test_demo`. Тест, который проходит на заготовке, ничего не доказывает: убирай (например, `NotImplementedError` является подклассом `RuntimeError`, не ждите его через `assertRaises(RuntimeError)`). Тесты с потоками и `asyncio` проверяй барьерами и счётчиками, а паузы держи в пределах 10–50 мс.
+
+## Kubernetes (`kubernetes/`)
+
+- Учебник `tutorial/lNN_тема/` (для .NET-разработчика, индекс `tutorial/README.md`): `LESSON.md`, `demo/*.yaml`, `exercises/NN-*.yaml` (заготовки с `# TODO`), `solutions/NN-*.yaml`, `check.sh`. Общая библиотека `tutorial/lib.sh`, запуск `tutorial/run.sh`. Команды из `kubernetes/tutorial/`, в Windows через Git Bash.
+- Проверка: `./run.sh lNN [N]` (заготовки), `SOLUTION=1 ./run.sh lNN` (эталон), `./run.sh all`, `./run.sh clean`. Перед «готово»: с `SOLUTION=1` проходит всё, без него падает всё.
+- Каждое упражнение идёт в своём namespace `tut-<урок>-e<N>-<случайное>` с меткой `tut.verify=1`; кластерных объектов не создавай, свои namespace пользователя (`learn-*`, argocd и др.) не трогай. `lib.sh` отказывается работать вне локального контекста (`kind-*`, `docker-desktop`, `minikube`, ...).
+- Образы только уже скачанные и публичные: `nginx:1.28/1.29`, `busybox:1.37`, `curlimages/curl:8.17.0`. Нет metrics-server и ingress, `helm` не нужен.
+- В Git Bash `lib.sh` ставит `MSYS_NO_PATHCONV=1` (иначе `/usr/...` в аргументах превращается в путь Windows), а пути к манифестам переводит `cygpath -m`. Проверки не должны зависеть от времени: ждут условий (`wait_for`, `wait_rollout`), а не `sleep`.
 
 ## Правила
 

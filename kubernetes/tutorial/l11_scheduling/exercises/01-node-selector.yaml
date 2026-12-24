@@ -1,0 +1,19 @@
+# Упражнение 1. Только на узлы с меткой kubernetes.io/os=linux.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: linux-only
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: linux-only
+  template:
+    metadata:
+      labels:
+        app: linux-only
+    spec:
+      # TODO: nodeSelector
+      containers:
+        - name: main
+          image: nginx:1.29

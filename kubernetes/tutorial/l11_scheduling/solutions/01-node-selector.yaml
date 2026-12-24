@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: linux-only
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: linux-only
+  template:
+    metadata:
+      labels:
+        app: linux-only
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+        - name: main
+          image: nginx:1.29

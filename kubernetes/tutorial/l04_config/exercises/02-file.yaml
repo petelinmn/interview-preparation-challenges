@@ -1,0 +1,17 @@
+# Упражнение 2. ConfigMap site с ключом index.html ("Hello from ConfigMap") смонтируй в /usr/share/nginx/html пода site.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: site
+# TODO: data
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: site
+spec:
+  containers:
+    - name: web
+      image: nginx:1.29
+      # TODO: volumeMounts
+  # TODO: volumes

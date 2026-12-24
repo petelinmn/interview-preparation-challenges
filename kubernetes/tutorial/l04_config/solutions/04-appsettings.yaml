@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: appsettings
+data:
+  appsettings.Production.json: |
+    {"Logging":{"LogLevel":{"Default":"Warning"}}}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "sleep 3600"]
+      volumeMounts:
+        - name: cfg
+          mountPath: /app/appsettings.Production.json
+          subPath: appsettings.Production.json
+  volumes:
+    - name: cfg
+      configMap:
+        name: appsettings

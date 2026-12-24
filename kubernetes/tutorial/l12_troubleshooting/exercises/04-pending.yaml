@@ -1,0 +1,22 @@
+# Упражнение 4. Под вечно Pending. Выясни причину через describe и исправь манифест (CPU разумный: 50m).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: big
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: big
+  template:
+    metadata:
+      labels:
+        app: big
+    spec:
+      containers:
+        - name: big
+          image: nginx:1.29
+          resources:
+            requests:
+              cpu: "64"
+              memory: 64Mi

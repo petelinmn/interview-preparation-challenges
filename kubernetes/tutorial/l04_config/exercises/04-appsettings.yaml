@@ -1,0 +1,20 @@
+# Упражнение 4. ConfigMap appsettings с ключом appsettings.Production.json (JSON ниже)
+# смонтируй ОДНИМ файлом в /app/appsettings.Production.json (subPath).
+#   {"Logging":{"LogLevel":{"Default":"Warning"}}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: appsettings
+# TODO: data
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "sleep 3600"]
+      # TODO: volumeMounts
+  # TODO: volumes

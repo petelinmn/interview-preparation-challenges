@@ -1,0 +1,19 @@
+# Упражнение 2. Добавь: стратегию RollingUpdate (maxSurge 1, maxUnavailable 0), minReadySeconds 3, revisionHistoryLimit 3.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api
+  # TODO: strategy, minReadySeconds, revisionHistoryLimit
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: nginx:1.28

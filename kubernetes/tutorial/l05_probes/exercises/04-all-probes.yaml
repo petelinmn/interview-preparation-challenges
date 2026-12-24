@@ -1,0 +1,24 @@
+# Упражнение 4. Добавь три пробы (все httpGet / порт 80):
+#   startupProbe   periodSeconds 2, failureThreshold 30
+#   readinessProbe periodSeconds 5
+#   livenessProbe  periodSeconds 10
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.29
+          ports:
+            - containerPort: 80
+          # TODO: startupProbe, readinessProbe, livenessProbe

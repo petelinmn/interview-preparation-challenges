@@ -1,0 +1,11 @@
+# Упражнение 1. Допиши манифест: метки app=hello, tier=web; env GREETING=hi; containerPort 80.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hello
+  # TODO: labels
+spec:
+  containers:
+    - name: web
+      image: nginx:1.29
+      # TODO: ports, env

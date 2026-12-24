@@ -1,0 +1,32 @@
+# Упражнение 3. В контейнерах StatefulSet id: POD_NAME = имя пода, POD_IP = IP пода (fieldRef: metadata.name, status.podIP).
+apiVersion: v1
+kind: Service
+metadata:
+  name: id
+spec:
+  clusterIP: None
+  selector:
+    app: id
+  ports:
+    - port: 80
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: id
+spec:
+  serviceName: id
+  replicas: 2
+  selector:
+    matchLabels:
+      app: id
+  template:
+    metadata:
+      labels:
+        app: id
+    spec:
+      containers:
+        - name: main
+          image: busybox:1.37
+          command: ["sh", "-c", "sleep 3600"]
+          # TODO: env

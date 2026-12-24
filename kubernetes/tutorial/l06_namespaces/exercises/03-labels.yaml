@@ -1,0 +1,30 @@
+# Упражнение 3. Поставь метки: a (env=prod, tier=web), b (env=prod, tier=db), c (env=dev, tier=web).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: a
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: b
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sleep", "3600"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: c
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sleep", "3600"]

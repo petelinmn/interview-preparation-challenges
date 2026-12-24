@@ -1,0 +1,27 @@
+# Упражнение 2. cfg-reader может делать get только ConfigMap с именем "allowed".
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cfg-reader
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: one-config
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get"]
+    # TODO: resourceNames
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: one-config
+subjects:
+  - kind: ServiceAccount
+    name: cfg-reader
+roleRef:
+  kind: Role
+  name: one-config
+  apiGroup: rbac.authorization.k8s.io

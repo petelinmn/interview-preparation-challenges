@@ -1,0 +1,12 @@
+# Упражнение 1. Том cache — emptyDir в памяти (medium: Memory) с sizeLimit 64Mi; смонтируй его в /cache.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cache
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "sleep 3600"]
+      # TODO: volumeMounts
+  # TODO: volumes

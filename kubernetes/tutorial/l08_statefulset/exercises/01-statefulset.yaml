@@ -1,0 +1,33 @@
+# Упражнение 1. Headless Service web + StatefulSet web (2 реплики, nginx:1.29)
+# с volumeClaimTemplates www (50Mi, RWO), монтируемым в /usr/share/nginx/html.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+  # TODO: headless
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: web
+spec:
+  # TODO: serviceName
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.29
+          # TODO: volumeMounts
+  # TODO: volumeClaimTemplates

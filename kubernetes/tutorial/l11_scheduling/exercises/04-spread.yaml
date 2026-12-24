@@ -1,0 +1,20 @@
+# Упражнение 4. topologySpreadConstraints: maxSkew 1, topologyKey kubernetes.io/hostname,
+# whenUnsatisfiable ScheduleAnyway, labelSelector app=even.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: even
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: even
+  template:
+    metadata:
+      labels:
+        app: even
+    spec:
+      # TODO: topologySpreadConstraints
+      containers:
+        - name: main
+          image: nginx:1.29

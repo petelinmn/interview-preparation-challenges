@@ -1,0 +1,24 @@
+resources:
+  - deployment.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: api
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: api
+      spec:
+        template:
+          spec:
+            containers:
+              - name: api
+                resources:
+                  requests:
+                    memory: 64Mi
+                  limits:
+                    memory: 128Mi
+                env:
+                  - name: ASPNETCORE_ENVIRONMENT
+                    value: Production

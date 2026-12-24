@@ -1,0 +1,19 @@
+# Упражнение 2. Предпочтительный (preferred, weight 100) podAntiAffinity по kubernetes.io/hostname для app=spread.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spread
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: spread
+  template:
+    metadata:
+      labels:
+        app: spread
+    spec:
+      # TODO: affinity
+      containers:
+        - name: main
+          image: nginx:1.29

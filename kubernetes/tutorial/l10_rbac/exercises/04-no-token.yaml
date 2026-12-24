@@ -1,0 +1,11 @@
+# Упражнение 4. Pod не должен получать токен ServiceAccount.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-token
+spec:
+  # TODO
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sleep", "3600"]

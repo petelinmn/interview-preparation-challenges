@@ -1,0 +1,9 @@
+# Упражнение 1. ResourceQuota pods-quota: не больше 3 подов (pods) и 4 ConfigMap (configmaps).
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: pods-quota
+spec:
+  hard:
+    pods: "100"
+    # TODO: поставь 3 для pods и добавь configmaps: "4"

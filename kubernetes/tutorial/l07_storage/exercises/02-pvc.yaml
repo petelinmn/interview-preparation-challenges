@@ -1,0 +1,14 @@
+# Упражнение 2. PVC data (100Mi, ReadWriteOnce) и Pod writer, монтирующий его в /data.
+# TODO: PersistentVolumeClaim
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: writer
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "sleep 3600"]
+      # TODO: volumeMounts
+  # TODO: volumes

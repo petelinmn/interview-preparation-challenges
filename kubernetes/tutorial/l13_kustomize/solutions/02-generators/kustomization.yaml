@@ -1,0 +1,10 @@
+resources:
+  - deployment.yaml
+configMapGenerator:
+  - name: app-config
+    literals:
+      - LOG_LEVEL=Debug
+secretGenerator:
+  - name: app-secret
+    literals:
+      - password=s3cr3t

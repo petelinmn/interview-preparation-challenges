@@ -1,0 +1,10 @@
+# Упражнение 3. Допусти taint dedicated=gpu:NoSchedule (operator Equal).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tolerant
+spec:
+  # TODO: tolerations
+  containers:
+    - name: main
+      image: nginx:1.29

@@ -1,0 +1,14 @@
+# Упражнение 4. Job temp должен автоматически удаляться через 5 секунд после завершения.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: temp
+spec:
+  # TODO: ttlSecondsAfterFinished
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: main
+          image: busybox:1.37
+          command: ["sh", "-c", "echo bye"]

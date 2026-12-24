@@ -1,0 +1,23 @@
+# Два контейнера в одном поде: общий localhost и общий том
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo-multi
+spec:
+  volumes:
+    - name: shared
+      emptyDir: {}
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "while true; do date > /data/now; sleep 1; done"]
+      volumeMounts:
+        - name: shared
+          mountPath: /data
+    - name: reader
+      image: busybox:1.37
+      command: ["sh", "-c", "sleep 3600"]
+      volumeMounts:
+        - name: shared
+          mountPath: /data
+          readOnly: true

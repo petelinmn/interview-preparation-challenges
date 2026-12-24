@@ -1,0 +1,13 @@
+resources:
+  - ../base
+namePrefix: prod-
+labels:
+  - pairs:
+      env: prod
+    includeSelectors: true
+replicas:
+  - name: web
+    count: 3
+images:
+  - name: nginx
+    newTag: "1.29"

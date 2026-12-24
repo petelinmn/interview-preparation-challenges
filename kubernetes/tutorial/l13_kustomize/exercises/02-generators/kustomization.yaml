@@ -1,0 +1,5 @@
+# Упражнение 2. Добавь генераторы:
+#   configMapGenerator: app-config, литерал LOG_LEVEL=Debug
+#   secretGenerator:    app-secret, литерал password=s3cr3t
+resources:
+  - deployment.yaml

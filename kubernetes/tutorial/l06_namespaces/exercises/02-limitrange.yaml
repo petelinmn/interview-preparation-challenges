@@ -1,0 +1,12 @@
+# Упражнение 2. LimitRange defaults для контейнеров:
+#   defaultRequest: cpu 50m, memory 32Mi
+#   default (limits): cpu 200m, memory 128Mi
+#   max: memory 256Mi
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defaults
+spec:
+  limits:
+    - type: Container
+      # TODO

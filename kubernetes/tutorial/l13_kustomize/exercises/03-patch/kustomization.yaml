@@ -1,0 +1,6 @@
+# Упражнение 3. Патч Deployment api (strategic merge или JSON 6902): контейнеру api добавь
+#   resources: requests.memory 64Mi, limits.memory 128Mi
+#   env: ASPNETCORE_ENVIRONMENT=Production
+resources:
+  - deployment.yaml
+# TODO: patches

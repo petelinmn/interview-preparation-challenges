@@ -1,0 +1,16 @@
+# Минимальный Pod. Применить: kubectl apply -f demo/pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo
+  labels:
+    app: demo
+spec:
+  containers:
+    - name: web
+      image: nginx:1.29
+      ports:
+        - containerPort: 80
+      env:
+        - name: ASPNETCORE_ENVIRONMENT   # так задают окружение .NET-приложения
+          value: Production

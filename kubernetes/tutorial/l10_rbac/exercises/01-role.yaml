@@ -1,0 +1,14 @@
+# Упражнение 1. ServiceAccount reader + Role pod-reader (get, list, watch на pods) + RoleBinding read-pods.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+rules: []
+  # TODO: правило
+---
+# TODO: RoleBinding read-pods (subject — ServiceAccount reader, roleRef — Role pod-reader)

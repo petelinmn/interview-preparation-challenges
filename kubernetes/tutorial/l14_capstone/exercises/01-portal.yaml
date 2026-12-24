@@ -1,0 +1,49 @@
+# Итоговое упражнение. Допиши все TODO (требования — в LESSON.md).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: portal-html
+# TODO: data (index.html)
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: portal-secret
+type: Opaque
+# TODO: stringData (API_KEY=k-12345)
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: portal
+# TODO: automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: portal
+  # TODO: strategy (RollingUpdate, maxUnavailable 0, maxSurge 1)
+  template:
+    metadata:
+      labels:
+        app: portal
+    spec:
+      # TODO: serviceAccountName, terminationGracePeriodSeconds
+      containers:
+        - name: portal
+          image: nginx:1.29
+          ports:
+            - containerPort: 80
+          # TODO: env (API_KEY из Secret), volumeMounts, readinessProbe, livenessProbe, resources
+      # TODO: volumes
+---
+# TODO: Service portal
+---
+# TODO: PodDisruptionBudget portal-pdb
+---
+# TODO: CronJob portal-cleanup

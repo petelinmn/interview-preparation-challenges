@@ -1,0 +1,12 @@
+# Упражнение 2. Контейнер удаляет /tmp/healthy через 8 секунд. Добавь livenessProbe:
+# exec ["cat", "/tmp/healthy"], periodSeconds 2, failureThreshold 1 — тогда контейнер будет перезапущен.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: live
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "touch /tmp/healthy; sleep 8; rm -f /tmp/healthy; sleep 3600"]
+      # TODO: livenessProbe

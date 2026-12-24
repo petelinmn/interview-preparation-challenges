@@ -1,0 +1,32 @@
+# Упражнение 3. Deployment app (1 реплика) с PVC app-data (50Mi, RWO) в /var/lib/app.
+# Подумай, какая стратегия обновления безопасна для тома ReadWriteOnce.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 50Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app
+  # TODO: strategy
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.29
+          # TODO: volumeMounts
+      # TODO: volumes

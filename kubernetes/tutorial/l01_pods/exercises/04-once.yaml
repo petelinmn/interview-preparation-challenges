@@ -1,0 +1,11 @@
+# Упражнение 4. Pod печатает "done" и завершается успешно; кластер не должен его перезапускать.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: once
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "echo done"]
+  # TODO: что нужно добавить, чтобы контейнер не перезапускался?

@@ -1,0 +1,16 @@
+# Упражнение 6. Контейнер убивается (OOMKilled): он занимает ~40 МиБ в /dev/shm (память учитывается в лимите).
+# Исправь лимит памяти так, чтобы под стабильно работал.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hungry
+spec:
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sh", "-c", "dd if=/dev/zero of=/dev/shm/blob bs=1M count=40; echo allocated; sleep 3600"]
+      resources:
+        requests:
+          memory: 16Mi
+        limits:
+          memory: 24Mi

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-token
+spec:
+  automountServiceAccountToken: false
+  containers:
+    - name: main
+      image: busybox:1.37
+      command: ["sleep", "3600"]
