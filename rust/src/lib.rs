@@ -41,3 +41,4 @@ pub mod t37_pipeline;
 pub mod t38_heaps;
 pub mod t39_lru_arena;
 pub mod t40_rate_limit;
+pub mod tutorial;

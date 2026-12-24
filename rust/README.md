@@ -2,6 +2,8 @@
 
 Крейт `interview_rust` (edition 2024, только стандартная библиотека). Команды запускай из этой папки.
 
+Нет опыта в Rust? Начни с [учебника для .NET-разработчика](src/tutorial/README.md): 20 коротких уроков с мини-упражнениями, рассчитанных на 2–3 дня.
+
 ## Как работать
 
 1. Открой `src/tNN_name/stub.rs`: условие, вопросы интервьюеру и заготовка с `todo!()`.
@@ -58,6 +60,7 @@
 ## Структура
 
 ```
+src/tutorial/lNN_тема/   учебник: LESSON.md, demo.rs, stub.rs, solution.rs, tests.rs (+ types.rs)
 src/tNN_name/
   mod.rs        выбирает stub или solution по фиче
   stub.rs       условие и заготовка

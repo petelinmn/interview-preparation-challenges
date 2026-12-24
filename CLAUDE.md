@@ -49,6 +49,8 @@
 - Задача `src/tNN_name/`: `mod.rs` (выбор по фиче), `stub.rs` (условие и `todo!()`), `solution.rs` (решение с разбором), `tests.rs`. Новый модуль добавь в `src/lib.rs`. Заготовка обязана компилироваться, иначе ломается весь крейт: для трейтов добавляй `impl` с `todo!()`.
 - Против эталона: `cargo test --features solution`, против заготовки: `cargo test` (все тесты падают). Перед «готово» ещё `cargo fmt`.
 - Новая задача: заготовка, решение, тесты и строка в `rust/README.md` (сортировка по сложности).
+- Учебник `src/tutorial/lNN_тема/` (индекс `src/tutorial/README.md`): `LESSON.md`, `demo.rs` (всегда проходящие `#[test]` с assert), `stub.rs`, `solution.rs`, `tests.rs`, при необходимости `types.rs` (общие типы; `impl` пишет учащийся). `mod.rs` у уроков одинаковые (stub/solution по фиче + `#[cfg(test)] mod demo; mod tests;`), у `pub use` стоит `#[allow(unused_imports)]`. Урок регистрируется в `src/tutorial/mod.rs`, а он в `src/lib.rs`.
+- Проверка учебника: `cargo test --features solution tutorial` проходит, а `cargo test tutorial` падает во всех `tests::` (демо проходят всегда). В заготовках с `-> impl Fn...` ставь замыкание-заглушку (`move |x| todo!()`): голое `todo!()` не компилируется. Тесты на потоки проверяют результат, а не время; проверки на зависание — через `recv_timeout`.
 
 ## Python (`python/`)
 
