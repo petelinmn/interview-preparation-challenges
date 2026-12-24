@@ -51,7 +51,7 @@ employees.manager_id → employees (дерево подчинения)
 
 ## Тренировки по темам
 
-Задачи от лёгких к сложным. Решение лежит под спойлером: открывай его только после своей попытки.
+Задачи от лёгких к сложным. Решение лежит под спойлером: открывай его только после своей попытки. Файлы 11–15 создают объекты и местами требуют двух сеансов `psql`: правила безопасности в начале каждого файла.
 
 | Файл | Тема | Задач |
 |---|---|---|
@@ -64,6 +64,12 @@ employees.manager_id → employees (дерево подчинения)
 | [07-jsonb-arrays-dates-text.md](exercises/07-jsonb-arrays-dates-text.md) | `jsonb`, массивы, даты, текст | 5 |
 | [08-data-modification.md](exercises/08-data-modification.md) | `UPDATE ... FROM`, upsert, `MERGE`, `DELETE ... RETURNING` | 5 |
 | [09-query-rewriting.md](exercises/09-query-rewriting.md) | keyset-пагинация, sargable-условия, `OR` и `UNION` | 3 |
+| [10-interview-classics.md](exercises/10-interview-classics.md) | вторая зарплата, дубликаты, медиана, воронка, когорты, «что покупают вместе» | 10 |
+| [11-constraints-ddl.md](exercises/11-constraints-ddl.md) | `CHECK`, `ON DELETE`, частичный `UNIQUE`, `EXCLUDE`, `identity`, `NOT VALID`, безопасный `ALTER TABLE` | 10 |
+| [12-views-functions-triggers.md](exercises/12-views-functions-triggers.md) | представления, `MATERIALIZED VIEW`, функции, изменчивость, триггеры, процедуры | 10 |
+| [13-index-types-search.md](exercises/13-index-types-search.md) | GIN, `pg_trgm`, полнотекстовый поиск, hash, BRIN, `text_pattern_ops`, дубликаты индексов | 9 |
+| [14-partitioning-maintenance.md](exercises/14-partitioning-maintenance.md) | секционирование, `VACUUM`, HOT и `fillfactor`, `TRUNCATE`, `CLUSTER`, размеры | 9 |
+| [15-transactions-locks.md](exercises/15-transactions-locks.md) | уровни изоляции, потерянное обновление, `SKIP LOCKED`, deadlock, `SERIALIZABLE`, advisory-блокировки | 10 |
 
 ## Структура
 
