@@ -1,0 +1,29 @@
+# Общие настройки сервисов. Адреса инфраструктуры - имена Service в кластере (postgres, rabbitmq, kafka, redis, opensearch).
+# Инфраструктуру в бою обычно берут управляемую (облачный PostgreSQL, Strimzi/Confluent для Kafka и т.д.): тогда меняется только этот файл.
+# ASPNETCORE_ENVIRONMENT=Development разрешает встроенный учебный ключ JWT. Для настоящего окружения: Production
+# и Secret с Jwt__PublicKeyPem (всем сервисам) и Jwt__PrivateKeyPem (только Identity).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-config
+  namespace: shop
+data:
+  ASPNETCORE_ENVIRONMENT: Development
+  Rabbit__Host: rabbitmq
+  Rabbit__Port: "5672"
+  Kafka__BootstrapServers: kafka:9092
+  ConnectionStrings__Redis: redis:6379
+  OpenSearch__Url: http://opensearch:9200
+  Otlp__Endpoint: http://otel-collector:4317
+---
+# Учебные пароли (как в infra/docker-compose.yml). Настоящие секреты в репозиторий не кладут:
+# их создают kubectl create secret / Sealed Secrets / External Secrets.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: shop-db
+  namespace: shop
+type: Opaque
+stringData:
+  user: shop
+  password: shop_pwd

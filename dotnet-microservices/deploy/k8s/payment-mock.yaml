@@ -1,0 +1,52 @@
+# payment-mock. Образ собирается из Dockerfile: docker build --build-arg SERVICE=PaymentGateway.Mock -t shop/payment-mock:latest .
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-mock
+  namespace: shop
+  labels: { app: payment-mock, app.kubernetes.io/part-of: shop }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: payment-mock }
+  template:
+    metadata:
+      labels: { app: payment-mock, app.kubernetes.io/part-of: shop }
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+      - name: payment-mock
+        image: shop/payment-mock:latest
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef: { name: shop-config }
+        ports:
+        - { name: http, containerPort: 5008 }
+        # liveness: процесс жив (не зависит от БД, иначе падение БД перезапустит все поды зря).
+        livenessProbe:
+          httpGet: { path: /health/live, port: http }
+          periodSeconds: 10
+          failureThreshold: 3
+        # readiness: готов принимать трафик (процесс запущен).
+        readinessProbe:
+          httpGet: { path: /health/live, port: http }
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet: { path: /health/live, port: http }
+          periodSeconds: 2
+          failureThreshold: 30
+        resources:
+          requests: { cpu: 100m, memory: 192Mi }
+          limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-mock
+  namespace: shop
+  labels: { app: payment-mock }
+spec:
+  selector: { app: payment-mock }
+  ports:
+  - { name: http, port: 5008, targetPort: http }

@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shop.Contracts.Catalog";
+package catalog;
+
+// Синхронный контракт каталога для других сервисов. Деньги передаём в копейках (int64),
+// а не в double: так нет ошибок округления.
+// Правило эволюции: новые поля получают НОВЫЕ номера, старые номера не переиспользуем.
+service CatalogGrpc {
+  rpc GetProducts (GetProductsRequest) returns (GetProductsReply);
+}
+
+message GetProductsRequest {
+  repeated string ids = 1;
+}
+
+message ProductInfo {
+  string id = 1;
+  string sku = 2;
+  string name = 3;
+  int64 price_cents = 4;
+  int32 available = 5;   // stock - reserved
+}
+
+message GetProductsReply {
+  repeated ProductInfo products = 1;  // отсутствующие товары в ответ не попадают
+}

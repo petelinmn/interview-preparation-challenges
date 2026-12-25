@@ -9,6 +9,7 @@
 | `golang/` | Go, задачи для live coding (модуль `golang/go.mod`) |
 | `rust/` | Rust, задачи для live coding (крейт `rust/Cargo.toml`) |
 | `python/` | Python, задачи для live coding (`unittest`, `python/tasks/`) |
+| `dotnet-microservices/` | большой учебный проект на .NET (микросервисы, брокеры, БД), строится по этапам |
 | `kubernetes/` | Kubernetes, учебник с упражнениями (`kubernetes/tutorial/`, проверка `run.sh`) |
 
 Новая технология: отдельная папка в корне со своим `README.md` и строка в корневом `Readme.md`.
@@ -69,6 +70,16 @@
 - Каждое упражнение идёт в своём namespace `tut-<урок>-e<N>-<случайное>` с меткой `tut.verify=1`; кластерных объектов не создавай, свои namespace пользователя (`learn-*`, argocd и др.) не трогай. `lib.sh` отказывается работать вне локального контекста (`kind-*`, `docker-desktop`, `minikube`, ...).
 - Образы только уже скачанные и публичные: `nginx:1.28/1.29`, `busybox:1.37`, `curlimages/curl:8.17.0`. Нет metrics-server и ingress, `helm` не нужен.
 - В Git Bash `lib.sh` ставит `MSYS_NO_PATHCONV=1` (иначе `/usr/...` в аргументах превращается в путь Windows), а пути к манифестам переводит `cygpath -m`. Проверки не должны зависеть от времени: ждут условий (`wait_for`, `wait_rollout`), а не `sleep`.
+
+## Микросервисный проект (`dotnet-microservices/`)
+
+- Источник правды по устройству: `docs/architecture.md` (диаграммы Mermaid). Меняешь код, который меняет схему, обнови и диаграмму. Все этапы реализованы; статус и цифры нагрузки в `README.md`.
+- Инфраструктура: `docker compose -f infra/docker-compose.yml up -d` (проект `shopms`, порты нестандартные 55432/55672/59092/56379/59200, чтобы не пересекаться с другими локальными контейнерами пользователя; чужие контейнеры и кластер `kind-learn` не трогай). В Git Bash для `docker exec ... /opt/...` ставь `MSYS_NO_PATHCONV=1`.
+- Тесты запускай из `dotnet-microservices/`: `dotnet test tests/Shop.UnitTests` (без инфраструктуры) и `dotnet test tests/Shop.IntegrationTests` (нужен compose; изоляция префиксом `t{hex}_`, всё созданное удаляется). Перед «готово»: сборка `Shop.sln` без предупреждений и оба проекта зелёные.
+- Для Kafka и Redis в адресах пиши `127.0.0.1`, не `localhost`: на Windows `localhost` сначала пробует IPv6 и каждое подключение теряет около 2 секунд.
+- Версии EF Core, Npgsql, JwtBearer закреплены на 10.x (11.x не поддерживает net10.0): не обновляй вслепую.
+- Сервисы локально: `./scripts/start.sh`, `./scripts/stop.sh` (останавливают только свои процессы по pid-файлам в `.run/`); перед пересборкой остановить, иначе DLL заняты. Нагрузка: `LOADTEST=1 ./scripts/start.sh`, `./scripts/k6.sh <сценарий>`, `./scripts/check-invariants.sh`. Кириллицу в тела запросов отправляй не через curl в Git Bash (кодировка), а скриптом (`scripts/smoke.py`).
+- Пароли и dev-ключ JWT учебные, настоящие секреты не добавляй.
 
 ## Правила
 

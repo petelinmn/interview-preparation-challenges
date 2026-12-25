@@ -1,0 +1,152 @@
+# Сервисы проекта в контейнерах. Запускается ВМЕСТЕ с инфраструктурой (общая сеть и имена хостов postgres, rabbitmq, kafka...):
+#   docker compose -f infra/docker-compose.yml -f deploy/compose.services.yml up -d --build
+# Шлюз: http://localhost:5000. Остановка: docker compose -f infra/docker-compose.yml -f deploy/compose.services.yml down
+# Порты сервисов наружу не публикуются, кроме шлюза: так и должно быть (всё снаружи идёт через Gateway).
+# Учебные пароли и dev-ключ JWT: ASPNETCORE_ENVIRONMENT=Development разрешает встроенный ключ (в Production без Jwt__PublicKeyPem сервис не стартует).
+services:
+  identity:
+    build: { context: .., args: { SERVICE: Identity } }
+    restart: unless-stopped
+    environment:
+      Rabbit__Host: "rabbitmq"
+      Rabbit__Port: "5672"
+      Kafka__BootstrapServers: "kafka:9092"
+      ConnectionStrings__Redis: "redis:6379"
+      OpenSearch__Url: "http://opensearch:9200"
+      Otlp__Endpoint: "http://aspire-dashboard:18889"
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ConnectionStrings__Db: "Host=postgres;Port=5432;Database=identity;Username=shop;Password=shop_pwd"
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  catalog:
+    build: { context: .., args: { SERVICE: Catalog } }
+    restart: unless-stopped
+    environment:
+      Rabbit__Host: "rabbitmq"
+      Rabbit__Port: "5672"
+      Kafka__BootstrapServers: "kafka:9092"
+      ConnectionStrings__Redis: "redis:6379"
+      OpenSearch__Url: "http://opensearch:9200"
+      Otlp__Endpoint: "http://aspire-dashboard:18889"
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ConnectionStrings__Db: "Host=postgres;Port=5432;Database=catalog;Username=shop;Password=shop_pwd"
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  basket:
+    build: { context: .., args: { SERVICE: Basket } }
+    restart: unless-stopped
+    environment:
+      Rabbit__Host: "rabbitmq"
+      Rabbit__Port: "5672"
+      Kafka__BootstrapServers: "kafka:9092"
+      ConnectionStrings__Redis: "redis:6379"
+      OpenSearch__Url: "http://opensearch:9200"
+      Otlp__Endpoint: "http://aspire-dashboard:18889"
+      Services__CatalogGrpc: "http://catalog:5012"
+      ASPNETCORE_ENVIRONMENT: "Development"
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  ordering:
+    build: { context: .., args: { SERVICE: Ordering } }
+    restart: unless-stopped
+    environment:
+      Rabbit__Host: "rabbitmq"
+      Rabbit__Port: "5672"
+      Kafka__BootstrapServers: "kafka:9092"
+      ConnectionStrings__Redis: "redis:6379"
+      OpenSearch__Url: "http://opensearch:9200"
+      Otlp__Endpoint: "http://aspire-dashboard:18889"
+      Services__CatalogGrpc: "http://catalog:5012"
+      Services__BasketGrpc: "http://basket:5013"
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ConnectionStrings__Db: "Host=postgres;Port=5432;Database=ordering;Username=shop;Password=shop_pwd"
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  payment:
+    build: { context: .., args: { SERVICE: Payment } }
+    restart: unless-stopped
+    environment:
+      Rabbit__Host: "rabbitmq"
+      Rabbit__Port: "5672"
+      Kafka__BootstrapServers: "kafka:9092"
+      ConnectionStrings__Redis: "redis:6379"
+      OpenSearch__Url: "http://opensearch:9200"
+      Otlp__Endpoint: "http://aspire-dashboard:18889"
+      Gateway__Url: "http://payment-mock:5008"
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ConnectionStrings__Db: "Host=postgres;Port=5432;Database=payment;Username=shop;Password=shop_pwd"
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  notification:
+    build: { context: .., args: { SERVICE: Notification } }
+    restart: unless-stopped
+    environment:
+      Rabbit__Host: "rabbitmq"
+      Rabbit__Port: "5672"
+      Kafka__BootstrapServers: "kafka:9092"
+      ConnectionStrings__Redis: "redis:6379"
+      OpenSearch__Url: "http://opensearch:9200"
+      Otlp__Endpoint: "http://aspire-dashboard:18889"
+      ASPNETCORE_ENVIRONMENT: "Development"
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  search:
+    build: { context: .., args: { SERVICE: Search } }
+    restart: unless-stopped
+    environment:
+      Rabbit__Host: "rabbitmq"
+      Rabbit__Port: "5672"
+      Kafka__BootstrapServers: "kafka:9092"
+      ConnectionStrings__Redis: "redis:6379"
+      OpenSearch__Url: "http://opensearch:9200"
+      Otlp__Endpoint: "http://aspire-dashboard:18889"
+      ASPNETCORE_ENVIRONMENT: "Development"
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      opensearch: { condition: service_healthy }
+  payment-mock:
+    build: { context: .., args: { SERVICE: PaymentGateway.Mock } }
+    restart: unless-stopped
+    environment:
+      Rabbit__Host: "rabbitmq"
+      Rabbit__Port: "5672"
+      Kafka__BootstrapServers: "kafka:9092"
+      ConnectionStrings__Redis: "redis:6379"
+      OpenSearch__Url: "http://opensearch:9200"
+      Otlp__Endpoint: "http://aspire-dashboard:18889"
+      ASPNETCORE_ENVIRONMENT: "Development"
+  gateway:
+    build: { context: .., args: { SERVICE: Gateway } }
+    restart: unless-stopped
+    environment:
+      Rabbit__Host: "rabbitmq"
+      Rabbit__Port: "5672"
+      Kafka__BootstrapServers: "kafka:9092"
+      ConnectionStrings__Redis: "redis:6379"
+      OpenSearch__Url: "http://opensearch:9200"
+      Otlp__Endpoint: "http://aspire-dashboard:18889"
+      ReverseProxy__Clusters__identity__Destinations__d1__Address: "http://identity:5001"
+      ReverseProxy__Clusters__catalog__Destinations__d1__Address: "http://catalog:5002"
+      ReverseProxy__Clusters__basket__Destinations__d1__Address: "http://basket:5003"
+      ReverseProxy__Clusters__ordering__Destinations__d1__Address: "http://ordering:5004"
+      ReverseProxy__Clusters__search__Destinations__d1__Address: "http://search:5007"
+      ASPNETCORE_ENVIRONMENT: "Development"
+    ports: ["5000:5000"]

@@ -1,0 +1,58 @@
+# catalog. Образ собирается из Dockerfile: docker build --build-arg SERVICE=Catalog -t shop/catalog:latest .
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: shop
+  labels: { app: catalog, app.kubernetes.io/part-of: shop }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: catalog }
+  template:
+    metadata:
+      labels: { app: catalog, app.kubernetes.io/part-of: shop }
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+      - name: catalog
+        image: shop/catalog:latest
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef: { name: shop-config }
+        env:
+        - { name: DB_USER, valueFrom: { secretKeyRef: { name: shop-db, key: user } } }
+        - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: shop-db, key: password } } }
+        - { name: ConnectionStrings__Db, value: "Host=postgres;Port=5432;Database=catalog;Username=$(DB_USER);Password=$(DB_PASSWORD)" }
+        ports:
+        - { name: http, containerPort: 5002 }
+        - { name: grpc, containerPort: 5012 }
+        # liveness: процесс жив (не зависит от БД, иначе падение БД перезапустит все поды зря).
+        livenessProbe:
+          httpGet: { path: /health/live, port: http }
+          periodSeconds: 10
+          failureThreshold: 3
+        # readiness: готов принимать трафик (проверяет БД).
+        readinessProbe:
+          httpGet: { path: /health/ready, port: http }
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          httpGet: { path: /health/live, port: http }
+          periodSeconds: 2
+          failureThreshold: 30
+        resources:
+          requests: { cpu: 100m, memory: 192Mi }
+          limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+  namespace: shop
+  labels: { app: catalog }
+spec:
+  selector: { app: catalog }
+  ports:
+  - { name: http, port: 5002, targetPort: http }
+  - { name: grpc, port: 5012, targetPort: grpc }

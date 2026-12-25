@@ -19,7 +19,7 @@
    Чтобы прогнать тесты против эталона, поменяй в начале тестового файла
    `using Tasks.Task10_Brackets;` на `using Tasks.Task10_Brackets.Solution;`.
 
-Задачи пронумерованы в порядке появления, а ниже сгруппированы по сложности: от уровня 0 (ознакомительные) до уровня 3. В уровнях 1 и 2 по 20 задач, в уровне 0 — 50, в уровне 3 — 5. Отдельно, вне уровней, лежат задачи с собеседований.
+Задачи пронумерованы в порядке появления, а ниже сгруппированы по сложности: от уровня 0 (ознакомительные) до уровня 3. В уровнях 1 и 2 по 20 задач, в уровне 0 — 50, в уровне 3 — 5. Отдельно, вне уровней, лежат задачи на упорядоченные коллекции (143–152) и задачи с собеседований.
 
 ## Разминка
 
@@ -152,6 +152,23 @@
 
 Задача 7 — упрощённая задача 2 (один ключ, без TTL). Если задача 2 идёт тяжело,
 реши сначала задачу 7.
+
+## Упорядоченные коллекции
+
+Задачи на `SortedSet`, `SortedDictionary`, `SortedList` и `OrderedDictionary<K,V>` (.NET 9+): когда нужен порядок по ключу, как искать соседей и почему в BCL нет `Floor`/`Ceiling`. Задачи с повторяющейся идеей намеренно похожи: так закрепляется выбор коллекции.
+
+| # | Сложность | Задача | Заготовка | Решение | Что тренирует |
+|---|---|---|---|---|---|
+| 152 | лёгкая | Викторина по упорядоченным коллекциям | [CollectionsQuiz.cs](src/Tasks/Task152_CollectionsQuiz/CollectionsQuiz.cs) | [Solution](src/Tasks/Task152_CollectionsQuiz/Solution/CollectionsQuiz.cs) | `SortedSet`, `SortedDictionary`, `SortedList`, `OrderedDictionary`: дубликаты, компараторы, живое представление |
+| 147 | лёгкая | Соседи в `SortedSet` (floor/ceiling) | [OrderedPoints.cs](src/Tasks/Task147_Neighbors/OrderedPoints.cs) | [Solution](src/Tasks/Task147_Neighbors/Solution/OrderedPoints.cs) | `GetViewBetween`, `Min`/`Max`, строгие и нестрогие соседи, переполнение на краях `int` |
+| 151 | лёгкая | Упорядоченный словарь настроек | [OrderedMap.cs](src/Tasks/Task151_OrderedMap/OrderedMap.cs) | [Solution](src/Tasks/Task151_OrderedMap/Solution/OrderedMap.cs) | `OrderedDictionary<K,V>`: `IndexOf`, `GetAt`, `Insert`, `RemoveAt`, переименование ключа без потери позиции |
+| 146 | лёгкая | LRU-кэш на `OrderedDictionary` | [OrderedLru.cs](src/Tasks/Task146_OrderedLru/OrderedLru.cs) | [Solution](src/Tasks/Task146_OrderedLru/Solution/OrderedLru.cs) | Порядок вставки как порядок свежести, `Remove` + `Add`, цена сдвига O(n) |
+| 144 | лёгкая | Таблица ставок на `SortedList` | [RateTable.cs](src/Tasks/Task144_RateTable/RateTable.cs) | [Solution](src/Tasks/Task144_RateTable/Solution/RateTable.cs) | Бинарный поиск по `Keys` (floor), `IndexOfKey`, прогрессивный налог, `decimal` |
+| 143 | средняя | Таблица лидеров | [Leaderboard.cs](src/Tasks/Task143_Leaderboard/Leaderboard.cs) | [Solution](src/Tasks/Task143_Leaderboard/Solution/Leaderboard.cs) | `SortedSet` с компаратором, пара «очки+имя» как ключ, обновление через старый ключ, ранг |
+| 148 | средняя | Min и Max скользящего окна | [WindowRange.cs](src/Tasks/Task148_WindowRange/WindowRange.cs) | [Solution](src/Tasks/Task148_WindowRange/Solution/WindowRange.cs) | `SortedSet` как мультимножество (уникальный номер), `Min`/`Max` за O(log n), очередь + дерево |
+| 150 | средняя | Очередь таймеров | [TimerQueue.cs](src/Tasks/Task150_TimerQueue/TimerQueue.cs) | [Solution](src/Tasks/Task150_TimerQueue/Solution/TimerQueue.cs) | `SortedSet` + `Dictionary` id→ключ, перенос и отмена, порядок среди равных времён |
+| 145 | средняя | Календарь бронирований | [BookingCalendar.cs](src/Tasks/Task145_BookingCalendar/BookingCalendar.cs) | [Solution](src/Tasks/Task145_BookingCalendar/Solution/BookingCalendar.cs) | Интервалы без пересечений, проверка двух соседей, `GetViewBetween`, поиск свободного окна |
+| 149 | средняя | Книга заявок (стакан) | [OrderBook.cs](src/Tasks/Task149_OrderBook/OrderBook.cs) | [Solution](src/Tasks/Task149_OrderBook/Solution/OrderBook.cs) | `SortedDictionary` с обратным компаратором, FIFO внутри цены, частичное исполнение |
 
 ## Задачи с собеседований
 
