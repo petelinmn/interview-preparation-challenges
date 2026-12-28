@@ -482,3 +482,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Личные истории и журнал тренировок
+my-stories.md
+tracker/log.json

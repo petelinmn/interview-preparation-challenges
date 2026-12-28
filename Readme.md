@@ -11,4 +11,7 @@
 | [python/](python/README.md) | Python: задачи для live coding с тестами и решениями (генераторы, декораторы, dataclass, asyncio) и [учебник для .NET-разработчика](python/tutorial/README.md) |
 | [kubernetes/](kubernetes/README.md) | Kubernetes: [учебник для .NET-разработчика](kubernetes/tutorial/README.md) (14 уроков), упражнения с проверкой на локальном кластере |
 | [dotnet-microservices/](dotnet-microservices/README.md) | Большой учебный проект на .NET: микросервисы, PostgreSQL, gRPC, RabbitMQ, Kafka, Redis, OpenSearch, YARP, нагрузочные тесты; [архитектура с диаграммами](dotnet-microservices/docs/architecture.md) |
+| [theory/](theory/README.md) | Теория .NET вслух: вопросы по темам с ответами под спойлерами |
+| [behavioral/](behavioral/README.md) | Поведенческое интервью: STAR, шаблон историй, вопросы на русском и английском |
+| [tracker/](tracker/README.md) | Трекер повторения (Python) и план тренировок на неделю |
 | [system-design/](system-design/README.md) | System Design: задачи на проектирование систем, шаблон ответа, эталонные решения и чек-листы самопроверки |

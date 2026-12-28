@@ -19,7 +19,7 @@
    Чтобы прогнать тесты против эталона, поменяй в начале тестового файла
    `using Tasks.Task10_Brackets;` на `using Tasks.Task10_Brackets.Solution;`.
 
-Задачи пронумерованы в порядке появления, а ниже сгруппированы по сложности: от уровня 0 (ознакомительные) до уровня 3. В уровнях 1 и 2 по 20 задач, в уровне 0 — 50, в уровне 3 — 5. Отдельно, вне уровней, лежат задачи на упорядоченные коллекции (143–152) и задачи с собеседований.
+Задачи пронумерованы в порядке появления, а ниже сгруппированы по сложности: от уровня 0 (ознакомительные) до уровня 3. В уровнях 1 и 2 по 20 задач, в уровне 0 — 50, в уровне 3 — 5. Отдельно, вне уровней, лежат задачи на упорядоченные коллекции (143–152) задачи с собеседований, [code review](#найди-ошибки-code-review) (153–162), [алгоритмы](#деревья-бинарный-поиск-dp-перебор) (163–172) и [ASP.NET Core / EF Core](#aspnet-core-и-ef-core) (173–180).
 
 ## Разминка
 
@@ -170,6 +170,61 @@
 | 145 | средняя | Календарь бронирований | [BookingCalendar.cs](src/Tasks/Task145_BookingCalendar/BookingCalendar.cs) | [Solution](src/Tasks/Task145_BookingCalendar/Solution/BookingCalendar.cs) | Интервалы без пересечений, проверка двух соседей, `GetViewBetween`, поиск свободного окна |
 | 149 | средняя | Книга заявок (стакан) | [OrderBook.cs](src/Tasks/Task149_OrderBook/OrderBook.cs) | [Solution](src/Tasks/Task149_OrderBook/Solution/OrderBook.cs) | `SortedDictionary` с обратным компаратором, FIFO внутри цены, частичное исполнение |
 
+## Найди ошибки (code review)
+
+Заготовка здесь не пустая: это «рабочий на вид» код с дефектами. Сначала выпиши замечания, как на ревью, потом исправь код. Каждый тест ловит один дефект, в решении перечислены все замечания. Засеки 20 минут.
+
+| # | Сложность | Задача | Заготовка | Решение | Что тренирует |
+|---|---|---|---|---|---|
+| 153 | лёгкая | Отчёт по заказам | [OrderReport.cs](src/Tasks/CodeReview/Task153_OrderReport/OrderReport.cs) | [Solution](src/Tasks/CodeReview/Task153_OrderReport/Solution/OrderReport.cs) | культура, отложенный LINQ, побочные эффекты |
+| 156 | лёгкая | Виджет котировок | [Dashboard.cs](src/Tasks/CodeReview/Task156_Dashboard/Dashboard.cs) | [Solution](src/Tasks/CodeReview/Task156_Dashboard/Solution/Dashboard.cs) | утечка через события, `IDisposable` |
+| 157 | лёгкая | Поиск пользователей | [UserSearch.cs](src/Tasks/CodeReview/Task157_UserSearch/UserSearch.cs) | [Solution](src/Tasks/CodeReview/Task157_UserSearch/Solution/UserSearch.cs) | SQL-инъекция, приоритет `OR`, пагинация |
+| 159 | лёгкая | Импорт прайса | [PriceImporter.cs](src/Tasks/CodeReview/Task159_PriceImport/PriceImporter.cs) | [Solution](src/Tasks/CodeReview/Task159_PriceImport/Solution/PriceImporter.cs) | `using`, `throw ex`, отмена |
+| 160 | средняя | Сессии пользователей | [SessionStore.cs](src/Tasks/CodeReview/Task160_SessionStore/SessionStore.cs) | [Solution](src/Tasks/CodeReview/Task160_SessionStore/Solution/SessionStore.cs) | случайные токены, `TimeProvider`, коллизии ключей |
+| 155 | средняя | Рассылка писем | [Newsletter.cs](src/Tasks/CodeReview/Task155_Newsletter/Newsletter.cs) | [Solution](src/Tasks/CodeReview/Task155_Newsletter/Solution/Newsletter.cs) | `async void`, параллелизм, отмена |
+| 161 | средняя | Клиент API с повторами | [ApiClient.cs](src/Tasks/CodeReview/Task161_ApiClient/ApiClient.cs) | [Solution](src/Tasks/CodeReview/Task161_ApiClient/Solution/ApiClient.cs) | что повторять, backoff, идемпотентность |
+| 162 | средняя | Обработчик очереди | [QueueWorker.cs](src/Tasks/CodeReview/Task162_QueueWorker/QueueWorker.cs) | [Solution](src/Tasks/CodeReview/Task162_QueueWorker/Solution/QueueWorker.cs) | ack после обработки, dead letter |
+| 154 | сложная | Кэш профилей | [ProfileCache.cs](src/Tasks/CodeReview/Task154_ProfileCache/ProfileCache.cs) | [Solution](src/Tasks/CodeReview/Task154_ProfileCache/Solution/ProfileCache.cs) | stampede, отмена, инвалидация |
+| 158 | сложная | Перевод денег | [TransferService.cs](src/Tasks/CodeReview/Task158_Transfer/TransferService.cs) | [Solution](src/Tasks/CodeReview/Task158_Transfer/Solution/TransferService.cs) | гонки, идемпотентность, компенсация |
+
+## Деревья, бинарный поиск, DP, перебор
+
+| # | Сложность | Задача | Заготовка | Решение | Что тренирует |
+|---|---|---|---|---|---|
+| 163 | лёгкая | Обходы дерева | [TreeTraversal.cs](src/Tasks/Task163_TreeTraversal/TreeTraversal.cs) | [Solution](src/Tasks/Task163_TreeTraversal/Solution/TreeTraversal.cs) | DFS и BFS без рекурсии |
+| 166 | лёгкая | Границы бинарного поиска | [BinarySearch.cs](src/Tasks/Task166_BinarySearch/BinarySearch.cs) | [Solution](src/Tasks/Task166_BinarySearch/Solution/BinarySearch.cs) | инварианты, переполнения |
+| 164 | средняя | Дерево поиска | [SearchTree.cs](src/Tasks/Task164_SearchTree/SearchTree.cs) | [Solution](src/Tasks/Task164_SearchTree/Solution/SearchTree.cs) | валидация BST, k-й элемент, LCA |
+| 165 | средняя | Сериализация дерева | [TreeCodec.cs](src/Tasks/Task165_TreeCodec/TreeCodec.cs) | [Solution](src/Tasks/Task165_TreeCodec/Solution/TreeCodec.cs) | прямой обход с метками пустых узлов |
+| 167 | средняя | Сдвинутый массив | [RotatedSearch.cs](src/Tasks/Task167_RotatedSearch/RotatedSearch.cs) | [Solution](src/Tasks/Task167_RotatedSearch/Solution/RotatedSearch.cs) | бинарный поиск по половинам |
+| 168 | средняя | Грузоподъёмность | [ShipCapacity.cs](src/Tasks/Task168_ShipCapacity/ShipCapacity.cs) | [Solution](src/Tasks/Task168_ShipCapacity/Solution/ShipCapacity.cs) | бинарный поиск по ответу |
+| 169 | средняя | Размен монет | [CoinChange.cs](src/Tasks/Task169_CoinChange/CoinChange.cs) | [Solution](src/Tasks/Task169_CoinChange/Solution/CoinChange.cs) | DP, порядок циклов |
+| 171 | средняя | Комбинаторный перебор | [Combinatorics.cs](src/Tasks/Task171_Backtracking/Combinatorics.cs) | [Solution](src/Tasks/Task171_Backtracking/Solution/Combinatorics.cs) | backtracking, дубликаты |
+| 170 | сложная | DP на последовательностях | [SequenceDp.cs](src/Tasks/Task170_Sequences/SequenceDp.cs) | [Solution](src/Tasks/Task170_Sequences/Solution/SequenceDp.cs) | LIS, Левенштейн, выбор без соседних |
+| 172 | сложная | Перебор на поле | [GridSearch.cs](src/Tasks/Task172_GridBacktracking/GridSearch.cs) | [Solution](src/Tasks/Task172_GridBacktracking/Solution/GridSearch.cs) | N ферзей, поиск слова |
+
+## ASP.NET Core и EF Core
+
+Отдельные проекты `src/WebTasks` и `tests/WebTasks.Tests`: приложение поднимается в памяти (TestServer), база — SQLite в памяти.
+
+```
+dotnet test tests/WebTasks.Tests --filter "FullyQualifiedName~Task176_"
+```
+
+| # | Сложность | Задача | Заготовка | Решение | Что тренирует |
+|---|---|---|---|---|---|
+| 174 | лёгкая | REST на Minimal API | [ProductsApi.cs](src/WebTasks/Task174_MinimalApi/ProductsApi.cs) | [Solution](src/WebTasks/Task174_MinimalApi/Solution/ProductsApi.cs) | коды ответа, валидация, конкурентное создание |
+| 175 | лёгкая | Время жизни в DI | [Registration.cs](src/WebTasks/Task175_DependencyInjection/Registration.cs) | [Solution](src/WebTasks/Task175_DependencyInjection/Solution/Registration.cs) | scoped, captive dependency |
+| 173 | средняя | Middleware | [RequestMiddleware.cs](src/WebTasks/Task173_Middleware/RequestMiddleware.cs) | [Solution](src/WebTasks/Task173_Middleware/Solution/RequestMiddleware.cs) | correlation id, ProblemDetails |
+| 176 | средняя | N+1 и проекции | [OrderQueries.cs](src/WebTasks/Task176_EfQueries/OrderQueries.cs) | [Solution](src/WebTasks/Task176_EfQueries/Solution/OrderQueries.cs) | один запрос, ChangeTracker |
+| 178 | средняя | Keyset-пагинация | [Feed.cs](src/WebTasks/Task178_EfPagination/Feed.cs) | [Solution](src/WebTasks/Task178_EfPagination/Solution/Feed.cs) | курсор, `ExecuteUpdate` |
+| 180 | средняя | Фоновый сервис | [JobWorker.cs](src/WebTasks/Task180_BackgroundJobs/JobWorker.cs) | [Solution](src/WebTasks/Task180_BackgroundJobs/Solution/JobWorker.cs) | `BackgroundService`, scope на задание |
+| 177 | сложная | Конкуренция в EF Core | [Warehouse.cs](src/WebTasks/Task177_EfConcurrency/Warehouse.cs) | [Solution](src/WebTasks/Task177_EfConcurrency/Solution/Warehouse.cs) | токен версии, повтор при конфликте |
+| 179 | сложная | Idempotency-Key | [IdempotencyFilter.cs](src/WebTasks/Task179_Idempotency/IdempotencyFilter.cs) | [Solution](src/WebTasks/Task179_Idempotency/Solution/IdempotencyFilter.cs) | endpoint filter, один запуск на ключ |
+
+## Диагностика
+
+Пять программ с заложенными проблемами (утечка, голодание пула, дедлок, CPU, GC): [src/Diagnostics](src/Diagnostics/README.md).
+
 ## Задачи с собеседований
 
 Задачи в том виде, в каком их дают на собеседованиях: небольшой сервис с несколькими зависимостями. Задача 95 — с настоящего собеседования, остальные сделаны по её образцу. На собеседовании такие задачи обычно дают почти без условия: класс с зависимостями и пустой метод. Сигнатуру, обработку ошибок и параллельность нужно предложить самому. Поэтому в заготовке есть вопросы, которые стоит задать интервьюеру. Попробуй ответить на них, прежде чем читать требования.
@@ -233,7 +288,12 @@
 src/Tasks/TaskN_Name/            заготовка задачи
 src/Tasks/TaskN_Name/Solution/   решение с разбором
 src/Tasks/InterviewTasks/        задачи с собеседований (та же структура)
+src/Tasks/CodeReview/            код с дефектами для ревью
+src/WebTasks/                    задачи по ASP.NET Core и EF Core
+src/Diagnostics/                 стенд для тренировки диагностики
 src/Warmup/                      вопросы-разминка
+verify.sh                        проверка задач против заготовки и эталона
+tests/WebTasks.Tests/            тесты веб-задач
 tests/Tasks.Tests/               тесты (по файлу на задачу)
 tests/Tasks.Tests/Infrastructure ручное время (ManualTimeProvider) и хелперы ожидания
 ```

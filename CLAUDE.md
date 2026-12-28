@@ -11,6 +11,10 @@
 | `python/` | Python, задачи для live coding (`unittest`, `python/tasks/`) |
 | `dotnet-microservices/` | большой учебный проект на .NET (микросервисы, брокеры, БД), строится по этапам |
 | `kubernetes/` | Kubernetes, учебник с упражнениями (`kubernetes/tutorial/`, проверка `run.sh`) |
+| `system-design/` | задачи на проектирование: `tasks/NN-имя/` с `README.md` и `reference.md` |
+| `theory/` | вопросы по теории .NET с ответами под `<details>` |
+| `behavioral/` | поведенческое интервью (STAR, вопросы) |
+| `tracker/` | трекер повторения на Python (`py -3.13 -m unittest discover -s tracker`) |
 
 Новая технология: отдельная папка в корне со своим `README.md` и строка в корневом `Readme.md`.
 
@@ -22,6 +26,10 @@
 - Заготовка и решение дублируют все типы. Тесты по умолчанию подключают заготовку; чтобы проверить эталон, замени `using` на `...Solution` (после проверки верни обратно).
 - Каждая новая задача: заготовка, решение, тесты и строка в таблице `dotnet/README.md` (колонка сложности, сортировка по сложности внутри раздела).
 - Запускай тесты фильтром `~TaskNNN_` с подчёркиванием: `~Task11` заденет и Task11_MinStack, у которой нет решения.
+- Задачи code review лежат в `src/Tasks/CodeReview/`: заготовка содержит компилируемый код с дефектами, каждый тест ловит один дефект и на заготовке падает.
+- Задачи по ASP.NET Core и EF Core: `src/WebTasks/` и `tests/WebTasks.Tests/` (TestServer, SQLite в памяти; EF Core 10.x).
+- `src/Diagnostics/` — стенд с намеренными проблемами: не «чини» `Scenarios.cs`.
+- Проверка обоих состояний разом: `bash verify.sh tests/Tasks.Tests 153 154` (временно переключает `using` на `.Solution` и возвращает файлы).
 - Тесты не должны зависеть от реального времени: используй `ManualTimeProvider`, `ManualDelay`, `TestWait` из `tests/Tasks.Tests/Infrastructure`. Таймаут `[Fact(Timeout=...)]` только на async-тестах.
 - Прежде чем сказать «готово», прогони тесты задачи и против решения (все проходят), и против заготовки (все падают).
 
