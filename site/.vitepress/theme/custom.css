@@ -1,0 +1,59 @@
+/* Название на главной длинное: уменьшаем, чтобы не разъезжалось. */
+.VPHome .VPHero .name {
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.2;
+}
+
+/* Спойлеры с кодом. */
+.vp-doc details {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: 8px 16px;
+  margin: 16px 0;
+}
+.vp-doc summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+}
+
+/* Широкие таблицы задач. */
+.vp-doc table {
+  font-size: 14px;
+}
+
+/* Чтение с планшета: длинные строки кода переносятся, а не уезжают вбок.
+   Блоки с номерами строк (code review) не переносятся, иначе номера разъедутся. */
+.vp-doc div[class*='language-']:not(.line-numbers-mode) pre code {
+  display: block;
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.solution-link {
+  display: block;
+  margin: 24px 0;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--vp-c-brand-soft);
+  text-align: center;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+.solution-nav {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+}
+.solution-nav a {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  text-decoration: none !important;
+}
+.solution-nav a.next {
+  text-align: right;
+}

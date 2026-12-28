@@ -486,3 +486,9 @@ $RECYCLE.BIN/
 # Личные истории и журнал тренировок
 my-stories.md
 tracker/log.json
+
+# Сайт (GitHub Pages)
+site/content/
+site/sidebar.json
+site/.vitepress/dist/
+site/.vitepress/cache/

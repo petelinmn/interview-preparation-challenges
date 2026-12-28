@@ -38,7 +38,7 @@ Python 3.11+ (проверено на 3.13), только стандартная
 | 12 | [Token bucket](tasks/t12_ratelimit/stub.py) | средняя | ограничение частоты, ленивое пополнение, `Retry-After` |
 | 14 | [Шина событий](tasks/t14_events/stub.py) | средняя | observer, замыкания-отписки, изоляция ошибок |
 | 15 | [Топологическая сортировка](tasks/t15_toposort/stub.py) | средняя | граф, алгоритм Кана, поиск цикла, `heapq` |
-| 16 | [Версии (semver)](semver)](tasks/t16_semver/stub.py) | средняя | `total_ordering`, `__hash__`, регулярные выражения |
+| 16 | [Версии (semver)](tasks/t16_semver/stub.py) | средняя | `total_ordering`, `__hash__`, регулярные выражения |
 | 18 | [Дескрипторы и свойства](tasks/t18_descriptors/stub.py) | средняя | `__set_name__`, data-дескрипторы, `property` |
 | 19 | [Реестр плагинов](tasks/t19_registry/stub.py) | средняя | `__init_subclass__`, фабрика, `csv`/`json` |
 | 20 | [Пул потоков](tasks/t20_threads/stub.py) | средняя | `threading`, `queue`, `Future`, остановка |
