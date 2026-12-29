@@ -396,7 +396,11 @@ sidebar['/system-design/'] = [
 sidebar['/theory/'] = [overview('theory'), ...documents(markdownIn('theory'))]
 sidebar['/behavioral/'] = [overview('behavioral'), ...documents(markdownIn('behavioral'))]
 sidebar['/tracker/'] = [overview('tracker')]
-sidebar['/dotnet-microservices/'] = [overview('dotnet-microservices'), ...documents(markdownIn('dotnet-microservices/docs'))]
+sidebar['/dotnet-microservices/'] = [
+  overview('dotnet-microservices'),
+  ...documents(markdownIn('dotnet-microservices/docs')),
+  { text: 'Сервисы', collapsed: false, items: documents(markdownIn('dotnet-microservices/docs/services')) },
+]
 
 // ------------------------------------------------------------------- решения
 

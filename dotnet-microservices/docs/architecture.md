@@ -4,7 +4,29 @@
 
 Диаграммы написаны на [Mermaid](https://mermaid.js.org/): GitHub и VS Code (расширение *Markdown Preview Mermaid Support*) рисуют их сами. Источник правды для диаграмм — этот файл; если меняется код, меняй и диаграмму.
 
+## Документация
+
+| Документ | Что внутри |
+|---|---|
+| этот файл | общая картина, сценарии, данные, эксплуатация |
+| [Маршрут чтения кода](code-tour.md) | в каком порядке открывать файлы |
+| [Что ломается](failures.md) | сбои, защита от них и слабые места проекта |
+| Сервисы | [Gateway](services/gateway.md), [Identity](services/identity.md), [Catalog](services/catalog.md), [Basket](services/basket.md), [Ordering](services/ordering.md), [Payment](services/payment.md), [Search](services/search.md), [Notification](services/notification.md) |
+| [Общая библиотека](services/building-blocks.md) | outbox, inbox, брокеры, трассировка |
+
 ## 1. Общая картина
+
+Сначала взгляд снаружи (уровень «контекст» модели C4): кто пользуется системой и от чего она зависит.
+
+```mermaid
+flowchart LR
+    buyer([Покупатель]) -->|"ищет, покупает"| shop["Интернет-магазин"]
+    admin([Администратор]) -->|"управляет товарами"| shop
+    shop -->|"списывает деньги"| pay["Платёжный шлюз<br/>(в проекте мок)"]
+    shop -->|"уведомляет"| mail["Почта<br/>(в проекте лог)"]
+```
+
+Теперь внутри (уровень «контейнеры»):
 
 ```mermaid
 flowchart LR
@@ -38,6 +60,7 @@ flowchart LR
     gw --> bas
     gw --> ord
     gw --> srch
+    pay -->|HTTP| mock["Мок платёжного шлюза"]
 
     bas -.gRPC: цены.-> cat
     ord -.gRPC: корзина.-> bas
@@ -84,8 +107,8 @@ flowchart LR
 | **REST** | снаружи (через Gateway) | понятный клиентам формат, кэш, отладка в браузере |
 | **RabbitMQ** | сага заказа, уведомления | команды и ответы «кому-то сделать работу»: маршрутизация, повторные попытки, dead-letter |
 | **Kafka** | события товаров и заказов | журнал фактов, который можно перечитать; несколько независимых читателей; порядок внутри партиции |
-| **Redis** | корзина, кэш каталога, идемпотентность | быстрый доступ по ключу, TTL, атомарные операции |
-| **OpenSearch** | поиск | полнотекстовый поиск, фасеты, логи (через Dashboards) |
+| **Redis** | корзина, кэш каталога | быстрый доступ по ключу, TTL, атомарные операции |
+| **OpenSearch** | поиск | полнотекстовый поиск и фильтры |
 | **YARP** | Gateway | обратный прокси на .NET: маршруты из конфигурации |
 | **OpenTelemetry** | все сервисы | сквозные трассы, метрики, логи с `traceId` |
 
@@ -103,7 +126,7 @@ flowchart LR
 
 ## 4. Основной сценарий: оформление заказа
 
-Сага **хореографией**: сервисы сами реагируют на события друг друга, центрального «дирижёра» нет. Ordering хранит состояние заказа, остальные участвуют.
+Сага с **оркестрацией**: Ordering хранит состояние заказа, отправляет участникам команды и по их ответам выбирает следующий шаг. Catalog и Payment друг о друге не знают. Подробно: [Ordering](services/ordering.md).
 
 ```mermaid
 sequenceDiagram
@@ -125,7 +148,9 @@ sequenceDiagram
     O->>C: gRPC GetProducts(ids)
     C-->>O: актуальные цены
     O->>O: заказ Pending + запись в outbox (одна транзакция)
+    O->>B: gRPC ClearBasket(userId)
     O-->>U: 202 Accepted, orderId
+    O->>K: order-events: Pending
     O->>R: ReserveStock(orderId, позиции)
     R->>C: ReserveStock
     C->>C: уменьшить остаток (в транзакции)
@@ -139,6 +164,8 @@ sequenceDiagram
     O->>O: статус Confirmed
     O->>R: OrderConfirmed
     R->>N: OrderConfirmed
+    R->>C: OrderConfirmed
+    C->>C: списать резерв со склада
     N->>N: «отправить письмо»
     O->>K: order-events: OrderConfirmed
 ```
@@ -174,7 +201,7 @@ sequenceDiagram
 stateDiagram-v2
     [*] --> Pending: заказ создан
     Pending --> StockReserved: StockReserved
-    Pending --> Failed: StockRejected
+    Pending --> Failed: StockRejected / таймаут
     StockReserved --> Confirmed: PaymentSucceeded
     StockReserved --> Failed: PaymentFailed / таймаут
     Pending --> Cancelled: клиент отменил
@@ -198,7 +225,7 @@ flowchart LR
     W -->|помечает отправленным| DB
 ```
 
-Публикатор может отправить сообщение повторно (упал после отправки, до пометки). Поэтому потребители **идемпотентны**: у каждого сообщения есть `MessageId`, обработанные идентификаторы хранятся (таблица `inbox` или ключ в Redis), повтор пропускается. Вместе это называют «доставка *at-least-once* + идемпотентный потребитель = эффект *exactly-once*».
+Публикатор может отправить сообщение повторно (упал после отправки, до пометки). Поэтому потребители **идемпотентны**: у каждого сообщения есть `MessageId`, обработанные идентификаторы хранятся (таблица `inbox_messages`, у Notification в памяти), повтор пропускается. Вместе это называют «доставка *at-least-once* + идемпотентный потребитель = эффект *exactly-once*».
 
 ## 6. Поиск: как данные попадают в OpenSearch
 
@@ -207,13 +234,13 @@ flowchart LR
     adm([Администратор]) -->|PUT /products/id| cat[Catalog]
     cat -->|транзакция| pgc[(catalog DB<br/>+ outbox)]
     cat -->|outbox-публикатор| kp{{Kafka<br/>product-events<br/>3 партиции, ключ = productId}}
-    kp -->|consumer group search| idx[Search: индексатор]
-    idx -->|bulk upsert| os[(OpenSearch<br/>индекс products)]
-    user([Клиент]) -->|GET /search?q=...| api[Search: API]
+    kp -->|consumer group search-indexer| idx[Search: индексатор]
+    idx -->|upsert с внешней версией| os[(OpenSearch<br/>индекс products)]
+    user([Клиент]) -->|GET /search/products?q=...| api[Search: API]
     api -->|query + фильтры| os
 ```
 
-Ключ сообщения — `productId`: все изменения одного товара идут в одну партицию и применяются по порядку. Индекс можно **перестроить с нуля**, сбросив offset consumer group: в этом главное преимущество Kafka над очередью.
+Ключ сообщения — `productId`: все изменения одного товара идут в одну партицию и применяются по порядку. Индекс можно **перестроить**, перечитав темы новой consumer group (в пределах срока хранения): в этом главное преимущество Kafka над очередью. Порядок действий: [Search](services/search.md#перестроение-индекса).
 
 ## 7. Данные
 
@@ -236,13 +263,6 @@ erDiagram
         uuid product_id PK
         int quantity
     }
-    CATALOG_OUTBOX {
-        bigint id PK
-        text topic
-        text key
-        jsonb payload
-        timestamptz sent_at
-    }
     PRODUCT ||--o{ STOCK_RESERVATION : "резервируется"
 ```
 
@@ -261,26 +281,39 @@ erDiagram
         int quantity
         numeric unit_price
     }
-    ORDERING_OUTBOX {
-        bigint id PK
-        text destination
-        jsonb payload
-        timestamptz sent_at
-    }
-    INBOX {
-        uuid message_id PK
-        timestamptz processed_at
-    }
     ORDERS ||--|{ ORDER_ITEMS : содержит
+```
+
+Служебные таблицы есть в базах `catalog`, `ordering` и `payment`:
+
+```mermaid
+erDiagram
+    OUTBOX_MESSAGES {
+        bigint Id PK
+        text Destination "rabbit или kafka"
+        text Target "тема Kafka"
+        text Key "ключ партиции"
+        text Type
+        uuid MessageId
+        jsonb Payload
+        text TraceParent
+        timestamptz SentAt "NULL, пока не отправлено"
+        int Attempts
+    }
+    INBOX_MESSAGES {
+        uuid MessageId PK
+        text Consumer PK
+        timestamptz ProcessedAt
+    }
 ```
 
 Остальные хранилища: **Identity** — `users` (id, email, password_hash, roles); **Payment** — `payments` (order_id PK, amount, status) для идемпотентности; **Basket** — Redis, ключ `basket:{userId}` (hash: productId → quantity) с TTL.
 
 ## 8. Контракты
 
-* **gRPC** — файлы `.proto` в `src/BuildingBlocks/Contracts`: `catalog.proto` (`GetProducts`), `basket.proto` (`GetBasket`). Меняем только обратно совместимо: новые поля с новыми номерами, старые не переиспользуем.
-* **События и команды** — C# `record` в той же сборке `Contracts`, сериализуются в JSON; у каждого `MessageId`, `CorrelationId`, `OccurredAt`.
-* **REST** — OpenAPI у каждого сервиса, Scalar/Swagger UI в режиме разработки.
+* **gRPC** — файлы `.proto` в `src/Shop.BuildingBlocks/Protos`: `catalog.proto` (`GetProducts`), `basket.proto` (`GetBasket`, `ClearBasket`). Меняем только обратно совместимо: новые поля с новыми номерами, старые не переиспользуем.
+* **События и команды** — C# `record` в [Messages.cs](../src/Shop.BuildingBlocks/Contracts/Messages.cs), сериализуются в JSON; у каждого `MessageId` и `OccurredAt`.
+* **REST** — таблицы методов на страницах сервисов. OpenAPI-документ сервисы пока не отдают.
 
 ## 9. Безопасность
 
@@ -296,7 +329,7 @@ sequenceDiagram
     I-->>U: JWT (RS256, 15 минут)
     U->>GW: GET /orders + Authorization: Bearer JWT
     GW->>GW: проверка подписи по публичному ключу (из конфигурации)
-    GW->>S: запрос + заголовок пользователя
+    GW->>S: тот же запрос с тем же JWT
     S->>S: повторная проверка JWT и ролей
 ```
 
@@ -313,11 +346,9 @@ flowchart LR
         s4[...]
     end
     services -->|OTLP: трассы, метрики, логи| dash[Aspire Dashboard<br/>:18888]
-    services -->|Serilog sink| os[(OpenSearch)]
-    os --> osd[OpenSearch Dashboards<br/>:55601]
 ```
 
-Сквозной `traceId` пересекает HTTP, gRPC, RabbitMQ и Kafka: в Aspire Dashboard один заказ виден как единая трасса от Gateway до Notification. Проверки здоровья: `/health/live` (процесс жив) и `/health/ready` (БД и брокеры доступны).
+`traceparent` передаётся через HTTP, gRPC и заголовки сообщений, а через outbox переносится в его таблице: [подробности](services/building-blocks.md#трассировка). Проверки здоровья: `/health/live` (процесс жив) и `/health/ready` (доступно хранилище сервиса: PostgreSQL, Redis или OpenSearch; брокеры не проверяются). OpenSearch Dashboards (`:55601`) нужен, чтобы смотреть поисковые индексы.
 
 ## 11. Развёртывание
 
@@ -355,7 +386,7 @@ flowchart TB
 | Решение | Почему так | Что бы изменилось в боевой системе |
 |---|---|---|
 | Одна инстанция PostgreSQL с базами на сервис | экономия ресурсов | отдельные инстансы или схемы с раздельными правами |
-| Хореография саги | проще для четырёх участников | при росте числа шагов — оркестратор (например, MassTransit State Machine) |
+| Оркестратор саги написан вручную в Ordering | виден весь механизм | готовая машина состояний (например, MassTransit State Machine) |
 | Свой Identity | видно устройство JWT | Keycloak / Entra ID / Duende |
 | Один брокер каждого типа, один узел | запуск на ноутбуке | кластер, репликация, `acks=all`, `min.insync.replicas` |
 | Outbox в каждом сервисе | гарантия публикации | Debezium (CDC) вместо опроса таблицы |
@@ -382,7 +413,7 @@ flowchart LR
 |---|---|---|
 | Внешний платёжный шлюз | сервис `PaymentGateway.Mock` (минимальный ASP.NET) | управляемая задержка и доля ошибок, не платим и не упираемся в чужие лимиты |
 | Почтовый шлюз (Notification) | заглушка, пишущая в лог | сообщений много, реальная отправка не нужна |
-| Часы | `TimeProvider` (в тестах `FakeTimeProvider`) | таймауты саги и TTL проверяются без `sleep` |
+| Часы | `TimeProvider` (в тестах `FakeTimeProvider`) | таймауты саги и срок токена проверяются без `sleep` |
 | Брокеры и БД в модульных тестах | фейки в памяти | быстрые тесты бизнес-логики |
 | Брокеры и БД в интеграционных тестах | **настоящие**, из docker compose; изоляция префиксом `t{hex}_` | моки не ловят ошибки маппинга, SQL и сериализации |
 
@@ -410,7 +441,7 @@ sequenceDiagram
     participant G as Gateway.Mock
 
     P->>R: Charge(orderId)
-    R->>G: попытка 1 (таймаут 2 с)
+    R->>G: попытка 1 (таймаут 1,5 с)
     G--xR: 503
     R->>R: пауза с джиттером
     R->>G: попытка 2

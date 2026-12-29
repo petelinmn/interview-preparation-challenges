@@ -111,6 +111,9 @@ public sealed class OpenSearchClient(HttpClient http, IOptions<InfraOptions> inf
         using var response = await http.PutAsJsonAsync(
             $"/{index}/_doc/{Uri.EscapeDataString(id)}?version={version}&version_type=external", document, ct);
         if (response.StatusCode == HttpStatusCode.Conflict) return false;
+        // 400 - документ не подходит под схему индекса: повтор не поможет, а очередь за ним встанет.
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+            throw new PoisonMessageException($"OpenSearch отверг документ {index}/{id}: {await response.Content.ReadAsStringAsync(ct)}");
         response.EnsureSuccessStatusCode();
         return true;
     }

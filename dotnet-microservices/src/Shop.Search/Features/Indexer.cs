@@ -16,7 +16,7 @@ public sealed class SearchIndexer(OpenSearchClient search, ILogger<SearchIndexer
         {
             case nameof(ProductChanged):
                 var p = JsonSerializer.Deserialize<ProductChanged>(payload, Json.Options)
-                        ?? throw new InvalidOperationException("Пустое сообщение ProductChanged");
+                        ?? throw new PoisonMessageException("Пустое сообщение ProductChanged");
                 var written = await search.IndexAsync(search.ProductsIndex, p.ProductId.ToString(), p.Version, new
                 {
                     productId = p.ProductId, sku = p.Sku, name = p.Name, description = p.Description,
@@ -28,7 +28,7 @@ public sealed class SearchIndexer(OpenSearchClient search, ILogger<SearchIndexer
 
             case nameof(OrderStatusChanged):
                 var o = JsonSerializer.Deserialize<OrderStatusChanged>(payload, Json.Options)
-                        ?? throw new InvalidOperationException("Пустое сообщение OrderStatusChanged");
+                        ?? throw new PoisonMessageException("Пустое сообщение OrderStatusChanged");
                 await search.IndexAsync(search.OrdersIndex, o.OrderId.ToString(), o.Version, new
                 {
                     orderId = o.OrderId, userId = o.UserId, status = o.Status, totalCents = o.TotalCents,

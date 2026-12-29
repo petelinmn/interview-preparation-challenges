@@ -4,14 +4,16 @@
 
 **Начни с [docs/architecture.md](docs/architecture.md)**: там схемы всей системы, сценарий оформления заказа с компенсациями, потоки данных, модель данных, безопасность, наблюдаемость и нагрузочное тестирование. Диаграммы написаны на Mermaid и рисуются на GitHub и в VS Code.
 
+Дальше: [маршрут чтения кода](docs/code-tour.md), [что ломается](docs/failures.md) и страницы сервисов: [Gateway](docs/services/gateway.md), [Identity](docs/services/identity.md), [Catalog](docs/services/catalog.md), [Basket](docs/services/basket.md), [Ordering](docs/services/ordering.md), [Payment](docs/services/payment.md), [Search](docs/services/search.md), [Notification](docs/services/notification.md), [общая библиотека](docs/services/building-blocks.md).
+
 ## Состав
 
-Всё реализовано и проверено тестами (155 модульных, 113 интеграционных) и нагрузочными сценариями k6.
+Всё реализовано и проверено тестами (161 модульный, 118 интеграционных) и нагрузочными сценариями k6.
 
 | Часть | Что внутри |
 |---|---|
 | [infra/](infra/docker-compose.yml) | PostgreSQL, RabbitMQ, Kafka (+темы), Redis, OpenSearch (+Dashboards), Aspire Dashboard |
-| [docs/](docs/architecture.md) | архитектура с диаграммами |
+| [docs/](docs/architecture.md) | архитектура, сервисы, сбои, маршрут чтения кода |
 | `src/Shop.BuildingBlocks` | контракты (`.proto`, сообщения), outbox/inbox, RabbitMQ/Kafka, JWT, наблюдаемость, Redis |
 | `src/Shop.Identity` | регистрация, вход, PBKDF2, JWT RS256, роли |
 | `src/Shop.Gateway` | YARP: маршруты, проверка JWT, лимиты запросов |
@@ -111,12 +113,14 @@ docker compose -f infra/docker-compose.yml -f deploy/compose.services.yml up -d 
 
 **3. Kubernetes:** манифесты в [deploy/k8s](deploy/k8s) (Kustomize): Deployments с пробами и ресурсами, Services, ConfigMap, Ingress, HPA, PodDisruptionBudget. Проверка без кластера: `kubectl kustomize deploy/k8s | kubectl apply --dry-run=client --validate=false -f -`. Инфраструктуру (PostgreSQL, RabbitMQ, Kafka, Redis, OpenSearch) в кластер эти манифесты не ставят: в боевой системе её берут управляемой, а адреса задаются в `config.yaml`. Образы собираются [Dockerfile](Dockerfile): `docker build --build-arg SERVICE=Catalog -t shop/catalog .`.
 
+Если стенд RabbitMQ создан старой версией проекта и в логах `PRECONDITION_FAILED`, один раз [пересоздай очереди](docs/services/building-blocks.md#топология-rabbitmq).
+
 ## Тесты
 
 ```bash
-dotnet test tests/Shop.UnitTests                # 155 тестов, 2 секунды, инфраструктура не нужна
+dotnet test tests/Shop.UnitTests                # 161 тест, несколько секунд, инфраструктура не нужна
 docker compose -f infra/docker-compose.yml up -d
-dotnet test tests/Shop.IntegrationTests         # 113 тестов, около минуты
+dotnet test tests/Shop.IntegrationTests         # 118 тестов, около полутора минут
 ```
 
 Интеграционные тесты запускают **настоящие сервисы** в памяти (`WebApplicationFactory`) против **настоящих** PostgreSQL, RabbitMQ, Kafka, Redis и OpenSearch из compose. Не Testcontainers: инфраструктура уже поднята, и тесты не тратят время на запуск контейнеров. Изоляция достигается префиксом: каждый класс тестов получает уникальный `t{8 hex}_`, под которым создаются его базы (`catalog_<id>`), очереди, темы и индексы; по окончании всё удаляется. Поэтому тесты безопасно идут параллельно и не мешают работающему стенду.

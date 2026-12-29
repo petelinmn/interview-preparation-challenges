@@ -29,7 +29,7 @@ public sealed class RabbitConnection(IOptions<RabbitOptions> options, IOptions<I
 
     public RabbitOptions Options => options.Value;
     public string Exchange => infra.Value.Name(options.Value.Exchange);
-    public string DeadLetterExchange => Exchange + ".dlx";
+    public string DeadLetterExchange => Exchange + ".dead-letter";
 
     public async Task<IConnection> GetAsync(CancellationToken ct = default)
     {
@@ -58,7 +58,7 @@ public sealed class RabbitConnection(IOptions<RabbitOptions> options, IOptions<I
     public async Task DeclareExchangesAsync(IChannel channel, CancellationToken ct = default)
     {
         await channel.ExchangeDeclareAsync(Exchange, ExchangeType.Topic, durable: true, cancellationToken: ct);
-        await channel.ExchangeDeclareAsync(DeadLetterExchange, ExchangeType.Fanout, durable: true, cancellationToken: ct);
+        await channel.ExchangeDeclareAsync(DeadLetterExchange, ExchangeType.Direct, durable: true, cancellationToken: ct);
     }
 
     public async ValueTask DisposeAsync()
@@ -87,7 +87,7 @@ public sealed class RabbitPublisher(RabbitConnection connection) : IRabbitPublis
 
     public async Task PublishAsync(string type, Guid messageId, string payloadJson, string? traceParent, CancellationToken ct = default)
     {
-        using var activity = Telemetry.Source.StartActivity($"rabbitmq publish {type}", ActivityKind.Producer);
+        using var activity = Telemetry.StartProducer($"rabbitmq publish {type}", traceParent);
         var props = new BasicProperties
         {
             Persistent = true,
@@ -190,13 +190,15 @@ public sealed class RabbitConsumerService(
 
         await channel.QueueDeclareAsync(DeadLetterQueue, durable: true, exclusive: false, autoDelete: false,
             arguments: new Dictionary<string, object?> { ["x-queue-type"] = "quorum" }, cancellationToken: ct);
-        await channel.QueueBindAsync(DeadLetterQueue, connection.DeadLetterExchange, "", cancellationToken: ct);
+        // Обменник общий, поэтому ключ - имя очереди сервиса: сообщение попадает только в свою dead-letter очередь.
+        await channel.QueueBindAsync(DeadLetterQueue, connection.DeadLetterExchange, Queue, cancellationToken: ct);
 
         await channel.QueueDeclareAsync(Queue, durable: true, exclusive: false, autoDelete: false,
             arguments: new Dictionary<string, object?>
             {
                 ["x-queue-type"] = "quorum",
                 ["x-dead-letter-exchange"] = connection.DeadLetterExchange,
+                ["x-dead-letter-routing-key"] = Queue,
                 ["x-delivery-limit"] = DeliveryLimit,
             }, cancellationToken: ct);
         foreach (var type in builder.Routes.Keys)

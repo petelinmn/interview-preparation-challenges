@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
+using System.Text.Json;
 using Confluent.Kafka;
 using Confluent.Kafka.Admin;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,9 +19,15 @@ public interface IKafkaPublisher
 
 public interface IKafkaHandler
 {
-    /// <summary>Обрабатывает одно сообщение. Бросьте исключение, чтобы попытка была повторена.</summary>
+    /// <summary>
+    /// Обрабатывает одно сообщение. Исключение означает «повторить позже»; <see cref="PoisonMessageException"/>
+    /// и <see cref="System.Text.Json.JsonException"/> - «не получится никогда, пропустить».
+    /// </summary>
     Task HandleAsync(string topic, string key, string type, string payload, CancellationToken ct);
 }
+
+/// <summary>Сообщение, которое бесполезно повторять: ошибка в нём самом, а не во временно недоступной зависимости.</summary>
+public sealed class PoisonMessageException(string message, Exception? inner = null) : Exception(message, inner);
 
 public static class KafkaAdmin
 {
@@ -60,7 +67,7 @@ public sealed class KafkaPublisher(IOptions<KafkaOptions> options, IOptions<Infr
         var name = infra.Value.Name(topic);
         await _topics.GetOrAdd(name, t => KafkaAdmin.EnsureTopicsAsync(options.Value.BootstrapServers, [t]));
 
-        using var activity = Telemetry.Source.StartActivity($"kafka publish {name}", ActivityKind.Producer);
+        using var activity = Telemetry.StartProducer($"kafka publish {name}", traceParent);
         var headers = new Headers
         {
             { "type", Encoding.UTF8.GetBytes(type) },
@@ -86,8 +93,9 @@ public sealed class KafkaPublisher(IOptions<KafkaOptions> options, IOptions<Infr
 
 /// <summary>
 /// Потребитель группы Kafka: смещение (offset) фиксируется только после успешной обработки, то есть
-/// доставка «как минимум один раз». Неудача повторяется; после трёх попыток сообщение пропускается с ошибкой в логе
-/// (в боевой системе здесь отправляют в dead-letter тему).
+/// доставка «как минимум один раз». Временная неудача (недоступна зависимость) повторяется без ограничения числа попыток,
+/// с нарастающей паузой: пропустить сообщение значило бы потерять данные. Пропускается только «отравленное» сообщение
+/// (в боевой системе его отправляют в dead-letter тему).
 /// </summary>
 public sealed class KafkaConsumerService(
     string groupName,
@@ -97,7 +105,9 @@ public sealed class KafkaConsumerService(
     IServiceScopeFactory scopes,
     ILogger<KafkaConsumerService> log) : BackgroundService
 {
-    public const int MaxAttempts = 3;
+    public static readonly TimeSpan MaxBackoff = TimeSpan.FromSeconds(5);
+
+    private readonly Dictionary<TopicPartition, int> _failures = new();
 
     protected override Task ExecuteAsync(CancellationToken ct) => Task.Run(() => LoopAsync(ct), ct);
 
@@ -129,8 +139,18 @@ public sealed class KafkaConsumerService(
                     if (result is null || result.IsPartitionEOF)
                         continue;
 
-                    await ProcessAsync(result, names, ct);
-                    consumer.StoreOffset(result);
+                    if (await TryProcessAsync(result, names, ct))
+                    {
+                        consumer.StoreOffset(result);
+                        continue;
+                    }
+
+                    // Возвращаемся на то же смещение. Паузы короткие, и между ними цикл снова вызывает Consume,
+                    // поэтому брокер не исключает потребителя из группы по max.poll.interval.ms.
+                    var attempt = _failures[result.TopicPartition];
+                    consumer.Seek(result.TopicPartitionOffset);
+                    var backoff = TimeSpan.FromMilliseconds(200 * Math.Pow(2, Math.Min(attempt - 1, 10)));
+                    await Task.Delay(backoff < MaxBackoff ? backoff : MaxBackoff, ct);
                 }
 
                 consumer.Close();
@@ -147,33 +167,35 @@ public sealed class KafkaConsumerService(
         }
     }
 
-    private async Task ProcessAsync(ConsumeResult<string, string> result, string[] names, CancellationToken ct)
+    /// <returns>true - сообщение можно считать обработанным; false - нужно прочитать его ещё раз.</returns>
+    private async Task<bool> TryProcessAsync(ConsumeResult<string, string> result, string[] names, CancellationToken ct)
     {
         string Header(string name) => result.Message.Headers.TryGetLastBytes(name, out var b) ? Encoding.UTF8.GetString(b) : "";
         var type = Header("type");
         using var activity = Telemetry.StartConsumer($"kafka process {result.Topic}", Header("traceparent"));
 
-        for (var attempt = 1; ; attempt++)
+        try
         {
-            try
-            {
-                await using var scope = scopes.CreateAsyncScope();
-                var handler = scope.ServiceProvider.GetRequiredKeyedService<IKafkaHandler>(groupName);
-                var logicalTopic = topics[Array.IndexOf(names, result.Topic)];
-                await handler.HandleAsync(logicalTopic, result.Message.Key, type, result.Message.Value, ct);
-                return;
-            }
-            catch (Exception e) when (!ct.IsCancellationRequested)
-            {
-                if (attempt >= MaxAttempts)
-                {
-                    log.LogError(e, "Kafka: сообщение {Topic}[{Partition}]@{Offset} пропущено после {Attempts} попыток",
-                        result.Topic, result.Partition.Value, result.Offset.Value, attempt);
-                    return;
-                }
-
-                await Task.Delay(TimeSpan.FromMilliseconds(200 * attempt), ct);
-            }
+            await using var scope = scopes.CreateAsyncScope();
+            var handler = scope.ServiceProvider.GetRequiredKeyedService<IKafkaHandler>(groupName);
+            var logicalTopic = topics[Array.IndexOf(names, result.Topic)];
+            await handler.HandleAsync(logicalTopic, result.Message.Key, type, result.Message.Value, ct);
         }
+        catch (Exception e) when (e is PoisonMessageException or JsonException)
+        {
+            log.LogError(e, "Kafka: отравленное сообщение {Topic}[{Partition}]@{Offset} пропущено",
+                result.Topic, result.Partition.Value, result.Offset.Value);
+        }
+        catch (Exception e) when (!ct.IsCancellationRequested)
+        {
+            var attempt = _failures[result.TopicPartition] = _failures.GetValueOrDefault(result.TopicPartition) + 1;
+            activity?.SetStatus(ActivityStatusCode.Error, e.Message);
+            log.LogWarning(e, "Kafka: ошибка обработки {Topic}[{Partition}]@{Offset}, попытка {Attempt}",
+                result.Topic, result.Partition.Value, result.Offset.Value, attempt);
+            return false;
+        }
+
+        _failures.Remove(result.TopicPartition);
+        return true;
     }
 }
